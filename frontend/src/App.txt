@@ -1,0 +1,244 @@
+FILE NÀY ĐỂ HƯỚNG DẪN SỬ DỤNG CÁC COMPONENT, 
+XÓA HẾT CODE TRONG FILE App.tsx (HOẶC COMMENT HOẶC PASTE RA 1 FILE KHÁC) 
+RỒI DÁN ĐOẠN CODE Ở DƯỚI VÀO ĐỂ TEST COMPONENT
+
+
+//BẮT ĐẦU CODE Ở ĐÂY
+import { Button } from "./component/common/Button/Button";
+import { Input } from "./component/common/Input/Input";
+import { Toggle, ToggleGroup, ToggleGroupItem } from "./component/common/Toggle/Toggle";
+import { Bold, Italic, Underline, Bookmark } from "lucide-react"; // Import thêm icon
+import { Sparkles, Trash2, Send, Plus } from "lucide-react";
+import { useState } from "react";
+import { Toast, ToastProvider, ToastViewport } from "./component/common/Toast/Toast";
+import { ProgressBar } from "./component/common/ProgressBar/ProgressBar";
+import { Modal } from "./component/common/Modal/Modal";
+
+export default function App() {
+  // Thêm dòng này để quản lý việc bật/tắt Toast
+  const [isToastOpen, setIsToastOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  return (
+    <ToastProvider swipeDirection="right">
+      <div className="min-h-screen bg-slate-50 p-10 font-sans text-slate-900">
+        <div className="mx-auto max-w-4xl space-y-8">
+          
+          {/* Tiêu đề trang tài liệu */}
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">UI System Nội Bộ</h1>
+            <p className="mt-2 text-slate-500">Tài liệu hướng dẫn sử dụng Component cho Frontend Team.</p>
+          </div>
+
+          {/* 1. Hướng dẫn về Variant (Màu sắc/Ý nghĩa) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">1. Trạng thái nút (Variants)</h2>
+            <div className="flex flex-wrap gap-4">
+              {/* Dùng cho nút hành động chính: Gửi, Xác nhận */}
+              <Button variant="primary">Primary (Mặc định)</Button>
+              
+              {/* Dùng cho nút phụ: Hủy, Quay lại */}
+              <Button variant="secondary">Secondary</Button>
+              
+              {/* Dùng cho viền, ít nổi bật hơn */}
+              <Button variant="outline">Outline</Button>
+              
+              {/* Dùng khi xóa tài liệu, cảnh báo */}
+              <Button variant="danger">Danger</Button>
+            </div>
+          </section>
+
+          {/* 2. Hướng dẫn về Kích thước (Sizes) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">2. Kích thước (Sizes)</h2>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button size="sm">Small (sm)</Button>
+              <Button size="default">Default (Mặc định)</Button>
+              <Button size="lg">Large (lg)</Button>
+            </div>
+          </section>
+
+          {/* 3. Hướng dẫn về Icon và Trạng thái chờ */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">3. Tính năng nâng cao (Icon & Loading)</h2>
+            <div className="flex flex-wrap items-center gap-4">
+              
+              {/* Khi chờ API từ mô hình RAG trả về */}
+              <Button isLoading>Đang tạo câu trả lời...</Button>
+              
+              {/* Nút có icon bên trái */}
+              <Button variant="primary">
+                <Sparkles className="h-4 w-4" /> Có Icon bên trái
+              </Button>
+              
+              {/* Nút có icon bên phải */}
+              <Button variant="outline">
+                Có Icon bên phải <Send className="h-4 w-4" />
+              </Button>
+              
+              {/* Nút chỉ chứa Icon (Dùng cho thanh công cụ) */}
+              <Button variant="secondary" size="icon" title="Thêm mới">
+                <Plus className="h-5 w-5" />
+              </Button>
+            </div>
+          </section>
+          {/* 4. Hướng dẫn về Input (Ô nhập liệu) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">4. Ô nhập liệu (Input)</h2>
+            <div className="grid max-w-sm grid-cols-1 gap-6">
+              
+              {/* Input thường - Dành cho tên, email */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Tiêu đề tài liệu</label>
+                <Input placeholder="Nhập tên tài liệu RAG..." />
+              </div>
+
+              {/* Input tìm kiếm - Có sẵn kính lúp */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Tìm kiếm nội dung</label>
+                <Input type="search" placeholder="Gõ từ khóa cần tìm..." />
+              </div>
+
+              {/* Input mật khẩu - Có sẵn con mắt ẩn hiện */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Mật khẩu API</label>
+                <Input type="password" placeholder="••••••••" />
+              </div>
+
+              {/* Input báo lỗi - Dùng khi bắt lỗi form */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-red-600">Đường dẫn tệp (Bắt buộc)</label>
+                <Input hasError placeholder="Ví dụ: C:/data.pdf" />
+                <p className="mt-1 text-xs text-red-500">Vui lòng không để trống trường này.</p>
+              </div>
+
+            </div>
+          </section>
+          {/* 5. Hướng dẫn về Toggle (Nút gạt/Chọn) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">5. Nút Bật/Tắt (Toggle)</h2>
+            
+            <div className="flex flex-col gap-6">
+              
+              {/* Loại 1: Toggle Đơn (Giống nút Like/Lưu) */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">Toggle Đơn (Lưu tài liệu)</label>
+                <Toggle aria-label="Toggle bookmark">
+                  <Bookmark className="h-4 w-4" />
+                  Lưu lại
+                </Toggle>
+              </div>
+
+              {/* Loại 2: Toggle Group (Chọn 1 hoặc nhiều) */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">Toggle Nhóm (Định dạng văn bản)</label>
+                {/* type="multiple" cho phép chọn nhiều cái cùng lúc. Đổi thành "single" nếu chỉ cho phép chọn 1 */}
+                <ToggleGroup type="multiple" aria-label="Text formatting">
+                  <ToggleGroupItem value="bold" aria-label="Toggle bold">
+                    <Bold className="h-4 w-4" />
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="italic" aria-label="Toggle italic">
+                    <Italic className="h-4 w-4" />
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="underline" aria-label="Toggle underline">
+                    <Underline className="h-4 w-4" />
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+
+            </div>
+          </section>
+          {/* 6. Hướng dẫn Toast */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">6. Thông báo (Toast)</h2>
+            <div className="flex flex-col gap-4">
+              <Button onClick={() => setIsToastOpen(true)}>
+                Bấm để giả lập tải file RAG thành công
+              </Button>
+
+              {/* Đây là cái Toast, nó bị ẩn đi, chỉ hiện khi isToastOpen = true */}
+              <Toast 
+                open={isToastOpen} 
+                onOpenChange={setIsToastOpen} 
+                variant="success"
+                title="Tải tài liệu thành công"
+                description="Hệ thống đã vector hóa xong 12 trang PDF của bạn."
+              />
+            </div>
+          </section>
+        </div>
+      </div>
+      {/* 7. Hướng dẫn về ProgressBar (Phiên bản Tremor) */}
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold border-b pb-2">7. Thanh tiến trình (ProgressBar)</h2>
+          
+          <div className="flex flex-col gap-6 max-w-md">
+            
+            {/* Loại 1: Mặc định kèm Label */}
+            <div className="space-y-1">
+              <span className="text-sm font-medium text-slate-700">Đang huấn luyện mô hình AI...</span>
+              <ProgressBar value={45} label="45%" variant="default" />
+            </div>
+
+            {/* Loại 2: Thành công */}
+            <div className="space-y-1">
+              <span className="text-sm font-medium text-emerald-700">Vector hóa tài liệu xong</span>
+              <ProgressBar value={100} label="Hoàn tất" variant="success" />
+            </div>
+
+            {/* Loại 3: Báo lỗi */}
+            <div className="space-y-1">
+              <span className="text-sm font-medium text-red-700">Lỗi khi đọc file PDF</span>
+              <ProgressBar value={30} label="Thất bại" variant="error" />
+            </div>
+
+            {/* Loại 4: Cảnh báo */}
+            <div className="space-y-1">
+              <span className="text-sm font-medium text-amber-700">Dung lượng ổ cứng sắp đầy</span>
+              <ProgressBar value={85} label="85%" variant="warning" />
+            </div>
+
+          </div>
+        </section>
+        
+        {/* 8. Hướng dẫn về Modal */}
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold border-b pb-2">8. Hộp thoại (Modal)</h2>
+          
+          <div className="flex gap-4">
+            <Button variant="danger" onClick={() => setIsModalOpen(true)}>
+              Xóa dữ liệu RAG
+            </Button>
+            
+            {/* Component Modal */}
+            <Modal
+              isOpen={isModalOpen}
+              onClose={setIsModalOpen}
+              title="Xác nhận xóa dữ liệu"
+              description="Hành động này sẽ xóa vĩnh viễn toàn bộ vector của tài liệu khỏi database. Bạn có chắc chắn không?"
+              footer={
+                <>
+                  <Button variant="outline" onClick={() => setIsModalOpen(false)}>Hủy bỏ</Button>
+                  <Button variant="danger" onClick={() => {
+                    alert("Đã xóa!"); 
+                    setIsModalOpen(false);
+                  }}>
+                    Vâng, Xóa ngay
+                  </Button>
+                </>
+              }
+            >
+              {/* Đây là phần ruột (children). Mình có thể nhét cả Input vào đây */}
+              <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 border border-red-200">
+                Cảnh báo: Sẽ mất khoảng 5 phút để hệ thống dọn dẹp lại chỉ mục.
+              </div>
+            </Modal>
+          </div>
+        </section>
+      {/* Vùng chứa Toast (Bắt buộc phải có để Toast biết nó nên nổi lên ở đâu) */}
+      <ToastViewport />
+    </ToastProvider>
+    
+  );
+}
+//END

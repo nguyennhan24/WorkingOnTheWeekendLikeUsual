@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+
+/* Định nghĩa lại kiểu dáng mặc định (Base) cho toàn dự án */
+@layer base {
+  /* Ép tất cả các thẻ button, thẻ a, và các phần tử đóng vai trò nút bấm phải có hình bàn tay */
+  button, 
+  [role="button"], 
+  a {
+    @apply cursor-pointer;
+  }
+
+  /* NGOẠI LỆ: Nếu nút đang bị vô hiệu hóa (disabled) hoặc đang tải (loading) thì cấm bàn tay */
+  button:disabled, 
+  [disabled],
+  [data-disabled] {
+    @apply cursor-not-allowed;
+  }
+}
