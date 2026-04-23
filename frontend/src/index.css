@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+/* 1. Đổi font chính thành JetBrains Mono */
+@theme {
+  --font-sans: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  /* 2. Lệnh ép toàn bộ chữ trên Web thành in đậm (Bold) */
+  body {
+    @apply font-bold;
+  }
+
+  /* Fix bàn tay giữ nguyên */
+  button, 
+  [role="button"], 
+  a {
+    @apply cursor-pointer;
+  }
+  
+  button:disabled, 
+  [disabled],
+  [data-disabled] {
+    @apply cursor-not-allowed;
+  }
+}
