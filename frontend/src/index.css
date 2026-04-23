@@ -1,16 +1,23 @@
 @import "tailwindcss";
 
+/* 1. Đổi font chính thành JetBrains Mono */
+@theme {
+  --font-sans: 'JetBrains Mono', monospace;
+}
 
-/* Định nghĩa lại kiểu dáng mặc định (Base) cho toàn dự án */
 @layer base {
-  /* Ép tất cả các thẻ button, thẻ a, và các phần tử đóng vai trò nút bấm phải có hình bàn tay */
+  /* 2. Lệnh ép toàn bộ chữ trên Web thành in đậm (Bold) */
+  body {
+    @apply font-bold;
+  }
+
+  /* Fix bàn tay giữ nguyên */
   button, 
   [role="button"], 
   a {
     @apply cursor-pointer;
   }
-
-  /* NGOẠI LỆ: Nếu nút đang bị vô hiệu hóa (disabled) hoặc đang tải (loading) thì cấm bàn tay */
+  
   button:disabled, 
   [disabled],
   [data-disabled] {

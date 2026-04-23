@@ -1,41 +1,77 @@
+import { Routes, Route, useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { Sparkles } from "lucide-react";
+
+// Import Layout và Components
 import { AppLayout } from "./layout/AppLayout";
 import { Button } from "./component/common/Button/Button";
 import { ProgressBar } from "./component/common/ProgressBar/ProgressBar";
-import { Sparkles } from "lucide-react";
 
+// Import các trang (Pages)
+import KnowledgeBasePage from "./page/admin/src/knowledgebase";
+import ChatPage from "./features/chat/chatpage"; // Thêm import ChatPage của bạn vào đây
+import ChatDashboard, {ChatSession} from "./features/chat/chatdashboard"; // Thêm import ChatPage của bạn vào đây
+import FoundersPage from './page/admin/founder';
+import SubscriptionPage from './page/admin/subscriptionpage';
+// 2. Component App bây giờ sẽ chỉ làm nhiệm vụ điều hướng (Routing)
 export default function App() {
+  const navigate = useNavigate();
+  
+  // 1. Khởi tạo State chứa danh sách chat (Bạn phải có đoạn này)
+  const [chatSessions, setChatSessions] = useState<ChatSession[]>([
+    { 
+      id: '1', 
+      title: 'Minh', 
+      lastMessage: 'Gemini', 
+      timestamp: 'Vừa xong' 
+    },
+    { 
+      id: '2', 
+      title: 'Nhân', 
+      lastMessage: 'Claude', 
+      timestamp: 'Vừa xong' 
+    },
+    { 
+      id: '3', 
+      title: 'Dũng', 
+      lastMessage: 'ChatGPT', 
+      timestamp: 'Vừa xong' 
+    },
+    { 
+      id: '4', 
+      title: 'Trung', 
+      lastMessage: 'Antigravity', 
+      timestamp: 'Vừa xong' 
+    }
+  ]);
+
+  // 2. Khởi tạo hàm xử lý tạo chat mới
+  const handleNewChat = () => {
+    const newId = Date.now().toString();
+    const newSession: ChatSession = {
+      id: newId,
+      title: `Cuộc trò chuyện mới #${chatSessions.length + 1}`,
+      lastMessage: 'Chưa có tin nhắn...',
+      timestamp: 'Vừa xong'
+    };
+    
+    // Cập nhật state
+    setChatSessions([newSession, ...chatSessions]);
+    // Chuyển trang
+    navigate(`/chat?id=${newId}`);
+  };
+
   return (
-    // Dùng layout để bọc toàn bộ trang
-    <AppLayout>
-      
-      {/* Đây là Nội dung (Children) nằm giữa màn hình */}
-      <div className="flex h-full flex-col items-center justify-center space-y-6 text-center">
-        
-        <div className="rounded-full bg-blue-50 p-4">
-          <Sparkles className="h-12 w-12 text-blue-600" />
-        </div>
-        
-        <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-          Xin chào Minh, hôm nay tôi có thể giúp gì?
-        </h2>
-        
-        <p className="max-w-md text-slate-500">
-          Hãy tải lên một tài liệu PDF để bắt đầu RAG, hoặc chọn một tài liệu đã có ở thanh bên trái.
-        </p>
-        
-        <div className="w-full max-w-sm space-y-4 pt-4">
-          <Button variant="primary" size="lg" className="w-full rounded-full">
-            Tải tài liệu mới lên
-          </Button>
-          
-          <div className="space-y-1 text-left">
-            <span className="text-xs font-medium text-slate-500">Dung lượng bộ nhớ Vector</span>
-            <ProgressBar value={25} label="25%" />
-          </div>
-        </div>
-
-      </div>
-
-    </AppLayout>
+    <Routes>
+      {/* Truyền sessions vào AppLayout thông qua props */}
+      <Route element={<AppLayout sessions={chatSessions} onNewChat={handleNewChat}/>}>
+        <Route path="/" element={
+          <ChatDashboard sessions={chatSessions} onNewChat={handleNewChat} />
+        } />
+        <Route path="/chat" element={<ChatPage />} />
+        <Route path="/subscription" element={<SubscriptionPage />} />
+        <Route path="/founders" element={<FoundersPage />} />
+      </Route>
+    </Routes>
   );
 }
