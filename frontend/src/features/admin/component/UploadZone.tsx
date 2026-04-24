@@ -3,7 +3,7 @@ import { useUploadDocument } from "../../../hooks/useDocumentMutations";
 import { Button } from "../../../component/common/Button/Button";
 import { ProgressBar } from "../../../component/common/ProgressBar/ProgressBar";
 import { Toast } from "../../../component/common/Toast/Toast";
-import { UploadCloud } from "lucide-react";
+import { UploadCloud, FileUp, FileType } from "lucide-react";
 
 export function UploadZone() {
   // 1. KẾT NỐI VŨ KHÍ DATA
@@ -31,19 +31,20 @@ export function UploadZone() {
   };
 
   return (
-    <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8 text-center transition-colors hover:border-slate-400">
+    <div className="rounded-xl border-2 border-dashed border-white/10 bg-zinc-900/30 p-8 text-center transition-colors hover:border-white/20">
       
       {!isUploading ? (
         <div className="flex flex-col items-center gap-3">
-          <div className="rounded-full bg-blue-50 p-3 text-blue-600">
+          <div className="rounded-full bg-blue-500/10 p-3 text-blue-400">
             <UploadCloud className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-sm font-medium text-slate-700">Nhấn để tải lên Báo cáo tài chính (PDF)</p>
-            <p className="mt-1 text-xs text-slate-500">Hỗ trợ PDF, DOCX tối đa 50MB</p>
+            <p className="text-sm font-medium text-white">Nhấn để tải lên Tài liệu (PDF)</p>
+            <p className="mt-1 text-xs text-zinc-500">Hỗ trợ PDF, DOCX tối đa 50MB</p>
           </div>
           
           <Button onClick={() => fileInputRef.current?.click()} size="sm">
+            <FileUp className="mr-2 h-4 w-4" />
             Chọn file từ máy tính
           </Button>
 
@@ -58,11 +59,11 @@ export function UploadZone() {
       ) : (
         <div className="mx-auto max-w-sm space-y-3">
           <div className="flex justify-between text-sm font-medium">
-            <span className="text-slate-700">Đang đẩy file lên hệ thống ngầm...</span>
-            <span className="text-blue-600">Đang xử lý</span>
+            <span className="text-white">Đang đẩy file lên hệ thống ngầm...</span>
+            <span className="text-blue-400">Đang xử lý</span>
           </div>
           <ProgressBar value={75} variant="default" />
-          <p className="text-xs text-slate-500">Vui lòng không đóng trình duyệt lúc này.</p>
+          <p className="text-xs text-zinc-500">Vui lòng không đóng trình duyệt lúc này.</p>
         </div>
       )}
 

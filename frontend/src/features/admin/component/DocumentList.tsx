@@ -4,9 +4,7 @@ import { useDeleteDocument } from "../../../hooks/useDocumentMutations";
 import { Button } from "../../../component/common/Button/Button";
 import { Modal } from "../../../component/common/Modal/Modal";
 import { Toast } from "../../../component/common/Toast/Toast";
-import { Trash2 } from "lucide-react";
-
-// BỔ SUNG: Import khuôn mẫu dữ liệu vào để TypeScript biết 'doc' là cái gì
+import { Trash2, FileText, Clock } from "lucide-react";
 import { RAGDocument } from "../../../types"; 
 
 export function DocumentList() {
@@ -37,20 +35,26 @@ export function DocumentList() {
     });
   };
 
-  if (isLoading) return <p className="text-slate-500">Đang tải danh sách tài liệu từ Server...</p>;
+  if (isLoading) return (
+    <div className="flex items-center gap-2 text-zinc-500">
+      <Clock className="h-4 w-4 animate-spin" /> Đang tải danh sách tài liệu...
+    </div>
+  );
   if (isError) return <p className="text-red-500">Lỗi mất kết nối với Backend!</p>;
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="mb-4 text-lg font-semibold">Tài liệu đã vector hóa</h2>
-        <ul className="divide-y divide-slate-100">
-          {/* FIX LỖI 1: Ép kiểu (doc: RAGDocument) để TypeScript không phàn nàn nữa */}
+      <div className="rounded-xl border border-white/10 bg-zinc-900/30 p-4">
+        <h2 className="mb-4 text-lg font-semibold text-white flex items-center gap-2">
+          <FileText className="h-5 w-5 text-zinc-400" />
+          Tài liệu đã vector hóa
+        </h2>
+        <ul className="divide-y divide-white/5">
           {documents?.map((doc: RAGDocument) => (
-            <li key={doc.id} className="flex items-center justify-between py-3">
+            <li key={doc.id} className="flex items-center justify-between py-3 hover:bg-white/5 rounded-lg px-2 -mx-2 transition-colors">
               <div>
-                <p className="font-medium text-slate-800">{doc.name}</p>
-                <p className="text-sm text-slate-500">Kích thước: {doc.size} - Trạng thái: {doc.status}</p>
+                <p className="font-medium text-white">{doc.name}</p>
+                <p className="text-sm text-zinc-500">Kích thước: {doc.size} - Trạng thái: {doc.status}</p>
               </div>
               
               <Button 
@@ -63,9 +67,13 @@ export function DocumentList() {
             </li>
           ))}
         </ul>
+        {documents?.length === 0 && (
+          <div className="text-center py-8 text-zinc-500">
+            Chưa có tài liệu nào. Hãy tải lên tài liệu đầu tiên!
+          </div>
+        )}
       </div>
 
-      {/* FIX LỖI 2: Tách thẻ Modal ra và thêm nội dung (children) vào giữa */}
       <Modal
         isOpen={isModalOpen}
         onClose={setIsModalOpen}
@@ -80,8 +88,7 @@ export function DocumentList() {
           </>
         }
       >
-        {/* ĐÂY LÀ PHẦN CHILDREN BỊ THIẾU CỦA MINH */}
-        <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 border border-red-200">
+        <div className="rounded-md bg-red-900/20 p-3 text-sm text-red-400 border border-red-800/30">
           Cảnh báo: Hành động này không thể hoàn tác. Sẽ mất một chút thời gian để hệ thống đồng bộ lại Qdrant.
         </div>
       </Modal>

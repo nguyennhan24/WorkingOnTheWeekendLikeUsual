@@ -112,6 +112,12 @@ export const AppLayout = ({ children, sessions,  onNewChat }: AppLayoutProps) =>
           <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors">
             <History className="h-5 w-5" /> History
           </button>
+          <button 
+            onClick={() => navigate('/admin')}
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
+          >
+            <Settings className="h-5 w-5" /> Admin Panel
+          </button>
 
           <div className="pt-2">
             <button 
