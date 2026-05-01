@@ -1,5 +1,6 @@
 from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from pathlib import Path
 
 import os
 import json # Thêm thư viện này ở đầu file để in dictionary đẹp hơn
@@ -40,8 +41,13 @@ def process_pdf(file_path: str):
 
 # TESTING
 if __name__ == "__main__":
+
+    current_dir = Path(__file__).parent
+
+    pdf_path = current_dir / "pdflatex-4-pages.pdf"
+
     # testing_minimal_document = process_pdf(r"core\parsers\minimal-document.pdf")
-    testing_pdf_latex = process_pdf(r"core\parsers\pdflatex-4-pages.pdf")
+    testing_pdf_latex = process_pdf(str(pdf_path))
     
     # In thử chunk đầu tiên ra xem
     # print(testing_minimal_document[0])
