@@ -1,0 +1,55 @@
+from qdrant_client import QdrantClient
+from qdrant_client.http.models import Distance, VectorParams, PointStruct
+from sentence_transformers import SentenceTransformer
+import uuid
+
+class QdrantManager:
+    def __init__(self, host="localhost", port=6333, location=None):
+        #chua co docker thi chay tren ram
+        if location:
+            self.client = QdrantClient(location=location)
+        else:
+            self.client = QdrantClient(host=host, port=port)
+        
+        print("Đang tải mô hình Embedding...")
+        self.model = SentenceTransformer('keepitreal/vietnamese-sbert')
+        self.vector_size = self.model.get_embedding_dimension()
+
+    def create_collection(self, collection_name: str):
+        collections = self.client.get_collections().collections
+        if not any(col.name == collection_name for col in collections):
+            self.client.create_collection(
+                collection_name=collection_name,
+                vectors_config=VectorParams(size=self.vector_size, distance=Distance.COSINE),
+            )
+            print(f"[+] Đã tạo mới collection: {collection_name}")
+
+    def embed_and_insert(self, collection_name: str, chunks: list[str], metadata: list[dict]):
+        self.create_collection(collection_name)
+        embeddings = self.model.encode(chunks).tolist()
+        
+        points = []
+        for chunk, vector, meta in zip(chunks, embeddings, metadata):
+            point_id = str(uuid.uuid4())
+            payload = {"text": chunk, **meta}
+            points.append(PointStruct(id=point_id, vector=vector, payload=payload))
+            
+        self.client.upsert(collection_name=collection_name, points=points)
+        print(f"[+] Đã lưu {len(points)} vectors vào Qdrant!")
+
+    def search(self, collection_name: str, query: str, top_k: int = 5):
+        query_vector = self.model.encode(query).tolist()
+        search_result = self.client.query_points(
+            collection_name=collection_name,
+            query=query_vector,
+            limit=top_k
+        ).points
+        
+        results = []
+        for hit in search_result:
+            results.append({
+                "score": hit.score,
+                "text": hit.payload.get("text", ""),
+                "metadata": {k: v for k, v in hit.payload.items() if k != "text"}
+            })
+        return results
