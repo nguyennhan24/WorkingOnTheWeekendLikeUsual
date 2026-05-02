@@ -12,9 +12,11 @@ class QdrantManager:
             self.client = QdrantClient(host=host, port=port)
         
         print("Đang tải mô hình Embedding...")
+        #Embed từ tiếng việt thành vector
         self.model = SentenceTransformer('keepitreal/vietnamese-sbert')
         self.vector_size = self.model.get_embedding_dimension()
 
+    # Tạo không gian để lưu trữ
     def create_collection(self, collection_name: str):
         collections = self.client.get_collections().collections
         if not any(col.name == collection_name for col in collections):
@@ -24,11 +26,14 @@ class QdrantManager:
             )
             print(f"[+] Đã tạo mới collection: {collection_name}")
 
+
     def embed_and_insert(self, collection_name: str, chunks: list[str], metadata: list[dict]):
         self.create_collection(collection_name)
+        # Chuyển danh sách văn bản thành ma trận vector
         embeddings = self.model.encode(chunks).tolist()
         
         points = []
+        #Theo gemini thì là gói từng thông tin của văn bản kèm vector thành 1 cấu trúc
         for chunk, vector, meta in zip(chunks, embeddings, metadata):
             point_id = str(uuid.uuid4())
             payload = {"text": chunk, **meta}
@@ -37,6 +42,7 @@ class QdrantManager:
         self.client.upsert(collection_name=collection_name, points=points)
         print(f"[+] Đã lưu {len(points)} vectors vào Qdrant!")
 
+    #Tìm kiếm theo ngữ nghĩa
     def search(self, collection_name: str, query: str, top_k: int = 5):
         query_vector = self.model.encode(query).tolist()
         search_result = self.client.query_points(
