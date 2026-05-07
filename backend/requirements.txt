@@ -1,2 +1,10 @@
 qdrant-client
 sentence-transformers
+uvicorn
+celery
+redis
+sqlalchemy
+psycopg2-binary
+fastapi
+langchain_community
+python-multipart
