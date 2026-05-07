@@ -8,3 +8,10 @@ psycopg2-binary
 fastapi
 langchain_community
 python-multipart
+langchain-google-genai 
+langchain
+langchain-core
+python-dotenv
+pymupdf
+langchain-qdrant
+langchain-huggingface
