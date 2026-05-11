@@ -1,15 +1,23 @@
 # backend/app/main.py
-from fastapi import FastAPI, UploadFile, File, Depends
-from fastapi.middleware.cors import CORSMiddleware
-from sqlalchemy.orm import Session
-import uuid
+import asyncio
+import json
 import os
 import shutil
+import uuid
+from functools import lru_cache
+from typing import AsyncIterator, Literal
 
-# Import các mảnh ghép
-from app.db import SessionLocal, DocumentRecord
-from core.storage.minio_client import get_storage
-from app.worker import process_document_task
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from core.agents.ragchain import stream_rag_answer
+from core.memory.session_manager import format_chat_history, get_chat_history, save_chat_message
+from core.retrievers.document_retriever import RetrieverPipeline
+from core.storage.qdrant_client import QdrantManager
+
 
 app = FastAPI()
 
@@ -21,47 +29,160 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+class ChatStreamRequest(BaseModel):
+    question: str
+    session_id: str | None = None
+    top_k: int = 5
+    stream_format: Literal["sse", "text"] = "sse"
+
+
 def get_db():
+    from app.db import SessionLocal
+
     db = SessionLocal()
     try:
         yield db
     finally:
         db.close()
 
-# Tạo thư mục tạm để PyMuPDF của Minh có file vật lý để đọc
+
+@lru_cache(maxsize=1)
+def get_retriever_pipeline() -> RetrieverPipeline:
+    qdrant_manager = QdrantManager(
+        host=os.getenv("QDRANT_HOST", "localhost"),
+        port=int(os.getenv("QDRANT_PORT", "6333")),
+    )
+    return RetrieverPipeline(
+        qdrant_manager=qdrant_manager,
+        collection_name=os.getenv("QDRANT_COLLECTION", "rag_documents"),
+    )
+
+
+def sse_event(event: str, data: dict) -> str:
+    payload = json.dumps(data, ensure_ascii=False)
+    return f"event: {event}\ndata: {payload}\n\n"
+
+
+async def stream_answer_characters(
+    question: str,
+    session_id: str,
+    top_k: int,
+) -> AsyncIterator[str]:
+    full_answer = ""
+
+    history_messages = get_chat_history(session_id=session_id, limit=5)
+    chat_history = format_chat_history(history_messages)
+
+    retriever = get_retriever_pipeline()
+    context = await asyncio.to_thread(retriever.get_context, question, top_k)
+
+    async for token in stream_rag_answer(
+        question=question,
+        context=context,
+        chat_history=chat_history,
+    ):
+        full_answer += token
+        for character in token:
+            yield character
+            await asyncio.sleep(0)
+
+    save_chat_message(
+        session_id=session_id,
+        user_message=question,
+        ai_message=full_answer,
+    )
+
+
 os.makedirs("temp_uploads", exist_ok=True)
+
+
+@app.post("/api/v1/chat/stream")
+async def stream_chat(payload: ChatStreamRequest):
+    question = payload.question.strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="Question must not be empty.")
+
+    session_id = payload.session_id or str(uuid.uuid4())
+    top_k = max(1, min(payload.top_k, 10))
+
+    async def sse_event_generator():
+        try:
+            yield sse_event("session", {"session_id": session_id})
+            async for character in stream_answer_characters(
+                question=question,
+                session_id=session_id,
+                top_k=top_k,
+            ):
+                yield sse_event("token", {"content": character})
+            yield sse_event("done", {"session_id": session_id})
+        except Exception as exc:
+            yield sse_event("error", {"message": str(exc)})
+
+    async def text_event_generator():
+        try:
+            async for character in stream_answer_characters(
+                question=question,
+                session_id=session_id,
+                top_k=top_k,
+            ):
+                yield character
+        except Exception as exc:
+            yield f"\n[ERROR] {exc}\n"
+
+    if payload.stream_format == "text":
+        return StreamingResponse(
+            text_event_generator(),
+            media_type="text/plain; charset=utf-8",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "X-Chat-Session-Id": session_id,
+                "X-Accel-Buffering": "no",
+            },
+        )
+
+    return StreamingResponse(
+        sse_event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Chat-Session-Id": session_id,
+            "X-Accel-Buffering": "no",
+        },
+    )
+
 
 @app.post("/api/v1/documents/upload")
 async def upload_document(file: UploadFile = File(...), db: Session = Depends(get_db)):
+    from app.db import DocumentRecord
+    from app.worker import process_document_task
+    from core.storage.minio_client import get_storage
+
     try:
         doc_id = str(uuid.uuid4())
         temp_file_path = f"temp_uploads/{doc_id}_{file.filename}"
-        
-        # 1. Lưu file tạm ra ổ cứng
+
         with open(temp_file_path, "wb+") as file_object:
             shutil.copyfileobj(file.file, file_object)
 
-        # Reset lại con trỏ file để MinIO đọc được
         file.file.seek(0)
 
-        # 2. GỌI CODE CỦA NHÂN: Upload file lên MinIO
         minio_storage = get_storage()
         await minio_storage.upload_file(file.file, f"{doc_id}_{file.filename}")
 
-        # 3. Lưu thông tin vào DB Postgres (Trạng thái Pending)
         new_doc = DocumentRecord(id=doc_id, filename=file.filename, status="pending")
         db.add(new_doc)
         db.commit()
 
-        # 4. GỌI CELERY: Ném task vào hàng đợi Redis để chạy ngầm
         process_document_task.delay(doc_id, temp_file_path, file.filename)
 
-        # 5. API TRẢ VỀ NGAY LẬP TỨC CHO FRONTEND
         return {
             "id": doc_id,
             "name": file.filename,
             "status": "processing",
-            "message": "File đã được tải lên và đang được AI phân tích ngầm!"
+            "message": "File đã được tải lên và đang được AI phân tích ngầm!",
         }
     except Exception as e:
         return {"error": str(e)}
