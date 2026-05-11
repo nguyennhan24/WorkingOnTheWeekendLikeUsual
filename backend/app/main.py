@@ -7,7 +7,7 @@ import uuid
 from functools import lru_cache
 from typing import AsyncIterator, Literal
 
-from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
@@ -35,6 +35,13 @@ class ChatStreamRequest(BaseModel):
     session_id: str | None = None
     top_k: int = 5
     stream_format: Literal["sse", "text"] = "sse"
+
+
+def serialize_chat_message(message) -> dict:
+    return {
+        "role": "user" if message.type == "human" else "assistant",
+        "content": message.content,
+    }
 
 
 def get_db():
@@ -152,6 +159,15 @@ async def stream_chat(payload: ChatStreamRequest):
             "X-Accel-Buffering": "no",
         },
     )
+
+
+@app.get("/api/v1/chat/{session_id}/history")
+async def read_chat_history(session_id: str, limit: int = Query(default=10, ge=1, le=50)):
+    messages = get_chat_history(session_id=session_id, limit=limit)
+    return {
+        "session_id": session_id,
+        "messages": [serialize_chat_message(message) for message in messages],
+    }
 
 
 @app.post("/api/v1/documents/upload")
