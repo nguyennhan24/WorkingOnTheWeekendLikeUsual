@@ -1,5 +1,7 @@
-import boto3
 import asyncio
+import os
+
+import boto3
 from botocore.exceptions import ClientError
 from typing import BinaryIO
 
@@ -8,12 +10,13 @@ from .base import BaseStorage
 class MinioStorage(BaseStorage):
 
     def __init__(self):
-        self.bucket_name = 'rag-documents'
+        self.bucket_name = os.getenv('MINIO_BUCKET', 'rag-documents')
+        endpoint_url = os.getenv('MINIO_ENDPOINT', 'http://localhost:9000')
         self.s3_client = boto3.client(
             's3',
-            endpoint_url = 'http://localhost:9000',
-            aws_access_key_id = 'admin',
-            aws_secret_access_key = 'password123'
+            endpoint_url=endpoint_url,
+            aws_access_key_id=os.getenv('MINIO_ACCESS_KEY', 'admin'),
+            aws_secret_access_key=os.getenv('MINIO_SECRET_KEY', 'password123'),
         )
         self._ensure_bucket_exists()
 
@@ -39,6 +42,16 @@ class MinioStorage(BaseStorage):
             print("Lỗi upload file: {e}")
             return False
         
+    def download_to_path(self, file_name: str, dest_path: str) -> bool:
+        """Download object from MinIO to a local path (sync — for Celery worker)."""
+        try:
+            os.makedirs(os.path.dirname(dest_path) or ".", exist_ok=True)
+            self.s3_client.download_file(self.bucket_name, file_name, dest_path)
+            return True
+        except ClientError as exc:
+            print(f"Lỗi download file {file_name}: {exc}")
+            return False
+
     async def remove_file(self, file_name: str) -> bool:
         try:
             await asyncio.to_thread(

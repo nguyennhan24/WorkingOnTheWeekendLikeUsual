@@ -13,5 +13,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # 5. Bê toàn bộ nồi niêu xoong chảo (code của bạn) vào trong bếp
 COPY . .
 
+RUN mkdir -p /app/temp_uploads
+
 # 6. Mệnh lệnh cuối cùng khi xe tải lăn bánh: Bật bếp (chạy API)
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

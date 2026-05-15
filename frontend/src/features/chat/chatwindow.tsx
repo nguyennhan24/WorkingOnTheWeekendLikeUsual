@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   ArrowLeft, 
   Database, 
@@ -11,6 +11,7 @@ import {
   File, 
   X 
 } from 'lucide-react';
+import { chatService } from '../../services/chatService';
 
 // 1. IMPORT COMPONENT KNOWLEDGE BASE CỦA BẠN VÀO ĐÂY
 // (Lưu ý: Bạn hãy kiểm tra lại đường dẫn import cho đúng với thư mục thực tế nhé)
@@ -39,6 +40,9 @@ export default function ChatWindow() {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   
+  const location = useLocation();
+  const sessionId = new URLSearchParams(location.search).get('id') || 'default';
+
   // State quản lý việc Bật/Tắt Modal thêm tài liệu
   const [isKBModalOpen, setIsKBModalOpen] = useState(false);
 
@@ -52,6 +56,25 @@ export default function ChatWindow() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
+
+  useEffect(() => {
+    async function loadHistory() {
+      try {
+        const history = await chatService.fetchChatHistory(sessionId);
+        const mappedHistory: Message[] = history.map((item) => ({
+          id: item.id,
+          role: item.role,
+          content: item.content,
+          timestamp: new Date(item.createdAt).getTime() || Date.now(),
+        }));
+        setMessages(mappedHistory);
+      } catch (err) {
+        console.error('Không thể tải lịch sử chat:', err);
+      }
+    }
+
+    loadHistory();
+  }, [sessionId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,17 +92,24 @@ export default function ChatWindow() {
     setIsLoading(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const assistantResponse = await chatService.sendMessage(sessionId, newUserMsg.content);
       const assistantMsg: Message = {
-        id: crypto.randomUUID(),
+        id: assistantResponse.id,
         role: 'assistant',
-        content: "Tôi đã nhận được yêu cầu. Dựa trên các tài liệu bạn đã cung cấp, đây là phân tích của tôi...",
-        timestamp: Date.now(),
-        hasTools: true,
+        content: assistantResponse.content,
+        timestamp: new Date(assistantResponse.createdAt).getTime() || Date.now(),
+        hasTools: assistantResponse.usedRag === true,
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (error) {
-      console.error("Lỗi:", error);
+      console.error('Lỗi khi gửi câu hỏi:', error);
+      const errorMsg: Message = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: 'Có lỗi khi gửi yêu cầu. Vui lòng thử lại.',
+        timestamp: Date.now(),
+      };
+      setMessages((prev) => [...prev, errorMsg]);
     } finally {
       setIsLoading(false);
     }

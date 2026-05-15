@@ -16,16 +16,11 @@ export default function UploadZone({ onFilesAdded }: UploadZoneProps) {
     }
   }, [onFilesAdded]);
 
-  // Cấu hình dropzone (Chỉ nhận file PDF). Khở tạo bộ máy kéo thả của thư viện react-dropzone
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: {
-        'application/pdf': ['.pdf'],
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'], // File Word
-        'text/plain': ['.txt'],     // File Text thường
-        'text/markdown': ['.md'],   // File Markdown
-        'text/csv': ['.csv']        // File dữ liệu bảng
-    }
+      'application/pdf': ['.pdf'],
+    },
   });
 
   return (
@@ -52,7 +47,7 @@ export default function UploadZone({ onFilesAdded }: UploadZoneProps) {
           {isDragActive ? 'Thả file vào đây...' : 'Kéo thả file PDF vào đây'}
         </h4>
         <p className="text-gray-500 text-sm text-center max-w-sm mb-6">
-            Hỗ trợ PDF, DOCX, TXT, MD, CSV. Hệ thống sẽ tự động phân tách và nhúng dữ liệu vào Knowledge Base.        
+            Chỉ hỗ trợ PDF. Hệ thống sẽ tự động phân tách và nhúng dữ liệu vào Knowledge Base.
         </p>
         
         <button className="px-6 py-2 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm">
