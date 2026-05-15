@@ -1,2 +1,6 @@
 .env
 data/
+venv/
+backend/core/storage/*.db
+.env/
+__pycache__/
