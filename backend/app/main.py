@@ -20,6 +20,7 @@ from core.storage.qdrant_client import QdrantManager
 
 
 app = FastAPI()
+router = APIRouter()
 
 app.add_middleware(
     CORSMiddleware,

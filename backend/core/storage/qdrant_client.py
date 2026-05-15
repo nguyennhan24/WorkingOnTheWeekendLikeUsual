@@ -1,6 +1,7 @@
 from qdrant_client import QdrantClient
-from qdrant_client.http.models import Distance, VectorParams, PointStruct
+from qdrant_client.http.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue, FilterSelector
 from sentence_transformers import SentenceTransformer
+from qdrant_client.http import models
 import uuid
 
 class QdrantManager:
@@ -59,3 +60,32 @@ class QdrantManager:
                 "metadata": {k: v for k, v in hit.payload.items() if k != "text"}
             })
         return results
+    
+    def delete_by_doc_id(self, collection_name: str, doc_id: str) :
+
+        try:
+            #Tạo selector dựa trên doc_id
+            query_filter = models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="doc_id",
+                        match=models.MatchValue(value=doc_id)
+                    )
+                ]
+            )
+
+            selector = models.FilterSelector(filter=query_filter)
+            result = self.client.delete(
+                collection_name=collection_name,
+                points_selector=selector
+            )
+            print(f"Deleted vector of: {doc_id}")
+            return result
+        
+        except Exception as e:
+            print(f"Error in deleting: {e}")
+
+qdrant_db = QdrantManager()
+
+def get_qdrant():
+    return qdrant_db
