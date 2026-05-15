@@ -32,11 +32,14 @@ def process_document_task(document_id: str, file_path: str, filename: str):
         # 1. GỌI CODE CỦA MINH: Băm file PDF thành các chunk
         print(f"Bắt đầu băm file: {filename}")
         chunks_data = process_pdf(file_path)
+
+        for chunk in chunks_data:
+            chunk["metadata"]["doc_id"] = document_id
         
         # Tách text và metadata ra để đẩy cho Qdrant
         texts = [chunk["text"] for chunk in chunks_data]
         metadatas = [chunk["metadata"] for chunk in chunks_data]
-
+        
         # 2. GỌI CODE CỦA TRUNG: Nhúng Vector và lưu vào Qdrant
         print(f"Bắt đầu lưu Vector cho {len(texts)} chunks...")
         qdrant_db.embed_and_insert(

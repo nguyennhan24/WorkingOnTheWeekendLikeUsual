@@ -1,13 +1,13 @@
 import React from 'react';
 import { data } from 'react-router-dom';
-import NhanImg from '../../assets/Nhannguyen.jpg';
+import NhanImg from '../../assets/NhanNguyen.jpg';
 import MinhImg from '../../assets/PhamMinh.jpg';
 import TrungImg from '../../assets/ThanhTrung.jpg';
 import DungImg from '../../assets/DucDung.png';
 
 const founders = [
   { name: "Nhan Nguyen", role: "Founder", desc: "Leading the vision for Multi-Agent systems and RAG optimization. Human-centric AI specialist focused on deep learning and complex reasoning.", img: NhanImg },
-  { name: "Minh Pham", role: "CTO", desc: "Specialist in Vector Embeddings and semantic search. Bridging the gap between raw data and true contextual understanding through prompt engineering.", img: MinhImg },
+  { name: "Minh Pham", role: "CTO", desc: "SpecialNist in Vector Embeddings and semantic search. Bridging the gap between raw data and true contextual understanding through prompt engineering.", img: MinhImg },
   { name: "Dung Duc", role: "CTO", desc: "Master of Dockerization and system architecture. Ensuring high-speed data processing and robust reliability for thousands of concurrent users.", img: DungImg },
   { name: "Trung Pham", role: "CEO", desc: "Trung", img: TrungImg },
 ];
