@@ -23,7 +23,7 @@ export interface RAGDocument {
   description?: string;
   sourceUrl?: string;
   size: string;
-  status: 'processing' | 'completed' | 'error';
+  status: 'pending' | 'processing' | 'completed' | 'failed' | 'error';
   uploadDate: string;
   category?: string;
   sections?: RAGDocumentSection[];
@@ -34,6 +34,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   createdAt: string;
+  usedRag?: boolean;
   attachments?: RAGContentBlock[];
 }
 

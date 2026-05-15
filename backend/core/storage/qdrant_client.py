@@ -1,3 +1,4 @@
+import os
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams, PointStruct, Filter, FieldCondition, MatchValue, FilterSelector
 from sentence_transformers import SentenceTransformer
@@ -5,8 +6,9 @@ from qdrant_client.http import models
 import uuid
 
 class QdrantManager:
-    def __init__(self, host="localhost", port=6333, location=None):
-        #chua co docker thi chay tren ram
+    def __init__(self, host=None, port=None, location=None):
+        host = host or os.getenv("QDRANT_HOST", "localhost")
+        port = port or int(os.getenv("QDRANT_PORT", "6333"))
         if location:
             self.client = QdrantClient(location=location)
         else:
@@ -45,6 +47,10 @@ class QdrantManager:
 
     #Tìm kiếm theo ngữ nghĩa
     def search(self, collection_name: str, query: str, top_k: int = 5):
+        collections = self.client.get_collections().collections
+        if not any(col.name == collection_name for col in collections):
+            return []
+
         query_vector = self.model.encode(query).tolist()
         search_result = self.client.query_points(
             collection_name=collection_name,

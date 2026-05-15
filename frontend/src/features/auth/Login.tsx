@@ -8,8 +8,8 @@ import { Input } from "../../component/common/Input/Input";
 
 export function Login() {
   // 1. Trạng thái giao diện
-  const [email, setEmail] = useState("trungbucac@uet.edu.vn"); // Điền sẵn để test cho nhanh
-  const [password, setPassword] = useState("trunglmm");
+  const [email, setEmail] = useState("admin@example.com"); // Điền sẵn để test với account admin mặc định
+  const [password, setPassword] = useState("admin123");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
