@@ -23,6 +23,7 @@ from fastapi_cache import FastAPICache
 from fastapi_cache.backends.redis import RedisBackend
 from fastapi_cache.decorator import cache
 app = FastAPI()
+router = APIRouter()
 
 @app.on_event("startup")
 async def startup_redis():
