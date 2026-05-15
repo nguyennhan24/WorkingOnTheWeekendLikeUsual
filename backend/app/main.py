@@ -18,9 +18,21 @@ from core.memory.session_manager import format_chat_history, get_chat_history, s
 from core.retrievers.document_retriever import RetrieverPipeline
 from core.storage.qdrant_client import QdrantManager
 
-
+from redis import asyncio as aioredis
+from fastapi_cache import FastAPICache
+from fastapi_cache.backends.redis import RedisBackend
+from fastapi_cache.decorator import cache
 app = FastAPI()
 router = APIRouter()
+
+@app.on_event("startup")
+async def startup_redis():
+    try:
+        redis = aioredis.from_url("redis://redis:6379", encoding="utf8", decode_responses=True)
+        FastAPICache.init(RedisBackend(redis), prefix="ouch-cache")
+        print("Sổ tay tốc độ Redis đã được kích hoạt!")
+    except Exception as e:
+        print(f"Không tìm thấy Redis, bỏ qua Cache. Lỗi: {e}")
 
 app.add_middleware(
     CORSMiddleware,
@@ -106,6 +118,7 @@ os.makedirs("temp_uploads", exist_ok=True)
 
 
 @app.post("/api/v1/chat/stream")
+@cache(expire=60) # nhớ câu hỏi AI trong 60 giây
 async def stream_chat(payload: ChatStreamRequest):
     question = payload.question.strip()
     if not question:
@@ -163,6 +176,7 @@ async def stream_chat(payload: ChatStreamRequest):
 
 
 @app.get("/api/v1/chat/{session_id}/history")
+@cache(expire=120) # nhớ lịch sử chat này trong 2 phút (120s)
 async def read_chat_history(session_id: str, limit: int = Query(default=10, ge=1, le=50)):
     messages = get_chat_history(session_id=session_id, limit=limit)
     return {
