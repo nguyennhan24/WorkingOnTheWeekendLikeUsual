@@ -6,11 +6,12 @@ class RetrieverPipeline:
         self.db = qdrant_manager
         self.collection_name = collection_name
 
-    def search(self, query: str, top_k: int = 5) -> list[dict]:
+    def search(self, query: str, top_k: int = 5, filter_doc_ids: list[str] = None) -> list[dict]:
         return self.db.search(
             collection_name=self.collection_name,
             query=query,
             top_k=top_k,
+            filter_doc_ids=filter_doc_ids,
         )
 
     def get_context(self, query: str, top_k: int = 5) -> str:

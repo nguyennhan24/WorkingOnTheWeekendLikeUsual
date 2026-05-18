@@ -5,6 +5,13 @@ from sentence_transformers import SentenceTransformer
 from qdrant_client.http import models
 import uuid
 
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def get_embedding_model():
+    print("Đang tải mô hình Embedding...")
+    return SentenceTransformer('keepitreal/vietnamese-sbert')
+
 class QdrantManager:
     def __init__(self, host=None, port=None, location=None):
         host = host or os.getenv("QDRANT_HOST", "localhost")
@@ -14,10 +21,7 @@ class QdrantManager:
         else:
             self.client = QdrantClient(host=host, port=port)
         
-        print("Đang tải mô hình Embedding...")
-        #Embed từ tiếng việt thành vector
-        self.model = SentenceTransformer('keepitreal/vietnamese-sbert')
-        self.vector_size = self.model.get_embedding_dimension()
+        self.vector_size = get_embedding_model().get_embedding_dimension()
 
     # Tạo không gian để lưu trữ
     def create_collection(self, collection_name: str):
@@ -33,7 +37,7 @@ class QdrantManager:
     def embed_and_insert(self, collection_name: str, chunks: list[str], metadata: list[dict]):
         self.create_collection(collection_name)
         # Chuyển danh sách văn bản thành ma trận vector
-        embeddings = self.model.encode(chunks).tolist()
+        embeddings = get_embedding_model().encode(chunks).tolist()
         
         points = []
         #Theo gemini thì là gói từng thông tin của văn bản kèm vector thành 1 cấu trúc
@@ -46,15 +50,28 @@ class QdrantManager:
         print(f"[+] Đã lưu {len(points)} vectors vào Qdrant!")
 
     #Tìm kiếm theo ngữ nghĩa
-    def search(self, collection_name: str, query: str, top_k: int = 5):
+    def search(self, collection_name: str, query: str, top_k: int = 5, filter_doc_ids: list[str] = None):
         collections = self.client.get_collections().collections
         if not any(col.name == collection_name for col in collections):
             return []
 
-        query_vector = self.model.encode(query).tolist()
+        query_vector = get_embedding_model().encode(query).tolist()
+        
+        query_filter = None
+        if filter_doc_ids:
+            query_filter = models.Filter(
+                must=[
+                    models.FieldCondition(
+                        key="doc_id",
+                        match=models.MatchAny(any=filter_doc_ids)
+                    )
+                ]
+            )
+
         search_result = self.client.query_points(
             collection_name=collection_name,
             query=query_vector,
+            query_filter=query_filter,
             limit=top_k
         ).points
         

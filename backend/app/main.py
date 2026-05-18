@@ -8,23 +8,20 @@ from datetime import datetime
 from functools import lru_cache
 from typing import AsyncIterator, Literal
 
-from fastapi import BackgroundTasks, Depends, FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+from contextlib import asynccontextmanager
 
-from core.agents.ragchain import classify_intent, resolve_answer_mode, stream_rag_answer
-from core.services.document_processor import process_document
-from core.memory.session_manager import format_chat_history, get_chat_history, save_chat_message
+from core.agents.ragchain import create_rag_agent, stream_agent_answer
+from core.memory.session_manager import get_chat_history, save_chat_message
 from core.retrievers.document_retriever import RetrieverPipeline
 from core.storage.qdrant_client import QdrantManager
 
-app = FastAPI()
-
-
-@app.on_event("startup")
-def startup_db():
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     from app.db import engine
     from app.models import Base
 
@@ -35,6 +32,9 @@ def startup_db():
         host=os.getenv("QDRANT_HOST", "localhost"),
         port=int(os.getenv("QDRANT_PORT", "6333")),
     ).create_collection(collection)
+    yield
+
+app = FastAPI(lifespan=lifespan)
 
 
 app.add_middleware(
@@ -96,46 +96,29 @@ def sse_event(event: str, data: dict) -> str:
     return f"event: {event}\ndata: {payload}\n\n"
 
 
-async def prepare_chat_turn(question: str, top_k: int = 5) -> tuple[str, str]:
-    """Classify intent, optionally retrieve, return (answer_mode, context)."""
-    intent = classify_intent(question)
-    retrieval_results: list[dict] = []
-
-    if intent != "greeting":
-        retriever = get_retriever_pipeline()
-        retrieval_results = await asyncio.to_thread(retriever.search, question, top_k)
-
-    answer_mode = resolve_answer_mode(question, intent, retrieval_results)
-    context = ""
-    if answer_mode == "rag":
-        retriever = get_retriever_pipeline()
-        context = retriever.format_results(retrieval_results)
-
-    print(
-        f"[CHAT] question={question!r} intent={intent} mode={answer_mode} "
-        f"retrieved={len(retrieval_results)}"
-    )
-    return answer_mode, context
-
-
 async def stream_answer_characters(
     question: str,
     session_id: str,
     top_k: int,
+    x_user_id: str | None = None,
+    filter_doc_ids: list[str] | None = None
 ) -> AsyncIterator[str]:
+    history_messages = get_chat_history(session_id=session_id, limit=5)
+
+    retriever = get_retriever_pipeline()
+    
+    def search_func(query: str) -> str:
+        if x_user_id and filter_doc_ids is not None and len(filter_doc_ids) == 0:
+            return "Bạn chưa tải lên tài liệu nào. Vui lòng tải tài liệu lên trước khi tìm kiếm."
+        results = retriever.search(query, top_k=top_k, filter_doc_ids=filter_doc_ids)
+        if not results:
+            return "Không tìm thấy thông tin nào phù hợp trong tài liệu."
+        return retriever.format_results(results)
+        
+    agent = create_rag_agent(search_func)
     full_answer = ""
 
-    history_messages = get_chat_history(session_id=session_id, limit=5)
-    chat_history = format_chat_history(history_messages)
-
-    answer_mode, context = await prepare_chat_turn(question, top_k)
-
-    async for token in stream_rag_answer(
-        question=question,
-        context=context,
-        chat_history=chat_history,
-        mode=answer_mode,
-    ):
+    async for token in stream_agent_answer(agent, question, history_messages):
         full_answer += token
         for character in token:
             yield character
@@ -153,13 +136,19 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 @app.post("/api/v1/chat/stream")
-async def stream_chat(payload: ChatStreamRequest):
+async def stream_chat(payload: ChatStreamRequest, x_user_id: str | None = Header(None), db: Session = Depends(get_db)):
     question = payload.question.strip()
     if not question:
         raise HTTPException(status_code=400, detail="Question must not be empty.")
 
     session_id = payload.session_id or str(uuid.uuid4())
     top_k = max(1, min(payload.top_k, 10))
+
+    filter_doc_ids = None
+    if x_user_id:
+        from app.models import DocumentRecord
+        user_docs = db.query(DocumentRecord).filter(DocumentRecord.owner_id == x_user_id).all()
+        filter_doc_ids = [doc.id for doc in user_docs]
 
     async def sse_event_generator():
         try:
@@ -168,6 +157,8 @@ async def stream_chat(payload: ChatStreamRequest):
                 question=question,
                 session_id=session_id,
                 top_k=top_k,
+                x_user_id=x_user_id,
+                filter_doc_ids=filter_doc_ids
             ):
                 yield sse_event("token", {"content": character})
             yield sse_event("done", {"session_id": session_id})
@@ -180,6 +171,8 @@ async def stream_chat(payload: ChatStreamRequest):
                 question=question,
                 session_id=session_id,
                 top_k=top_k,
+                x_user_id=x_user_id,
+                filter_doc_ids=filter_doc_ids
             ):
                 yield character
         except Exception as exc:
@@ -255,6 +248,7 @@ async def upload_document(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
+    x_user_id: str | None = Header(None)
 ):
     from app.models import DocumentRecord
     from core.storage.minio_client import get_storage
@@ -280,7 +274,7 @@ async def upload_document(
         if not uploaded:
             raise HTTPException(status_code=500, detail="Không thể lưu file lên MinIO.")
 
-        new_doc = DocumentRecord(id=doc_id, filename=file.filename, status="processing")
+        new_doc = DocumentRecord(id=doc_id, filename=file.filename, status="processing", owner_id=x_user_id)
         db.add(new_doc)
         db.commit()
 
@@ -325,22 +319,31 @@ async def read_chat_session(session_id: str):
 
 
 @app.post("/api/v1/chat/{session_id}/message")
-async def send_chat_message(session_id: str, payload: ChatMessageRequest):
+async def send_chat_message(session_id: str, payload: ChatMessageRequest, x_user_id: str | None = Header(None), db: Session = Depends(get_db)):
     question = payload.content.strip()
     if not question:
         raise HTTPException(status_code=400, detail="Question must not be empty.")
 
-    history_messages = get_chat_history(session_id=session_id, limit=5)
-    chat_history = format_chat_history(history_messages)
-    answer_mode, context = await prepare_chat_turn(question, 5)
+    filter_doc_ids = None
+    if x_user_id:
+        from app.models import DocumentRecord
+        user_docs = db.query(DocumentRecord).filter(DocumentRecord.owner_id == x_user_id).all()
+        filter_doc_ids = [doc.id for doc in user_docs]
 
+    history_messages = get_chat_history(session_id=session_id, limit=5)
+    
+    retriever = get_retriever_pipeline()
+    def search_func(query: str) -> str:
+        if x_user_id and filter_doc_ids is not None and len(filter_doc_ids) == 0:
+            return "Bạn chưa tải lên tài liệu nào. Vui lòng tải tài liệu lên trước khi tìm kiếm."
+        results = retriever.search(query, top_k=5, filter_doc_ids=filter_doc_ids)
+        if not results:
+            return "Không tìm thấy thông tin nào phù hợp trong tài liệu."
+        return retriever.format_results(results)
+        
+    agent = create_rag_agent(search_func)
     answer = ""
-    async for token in stream_rag_answer(
-        question=question,
-        context=context,
-        chat_history=chat_history,
-        mode=answer_mode,
-    ):
+    async for token in stream_agent_answer(agent, question, history_messages):
         answer += token
 
     save_chat_message(session_id=session_id, user_message=question, ai_message=answer)
@@ -359,10 +362,14 @@ async def get_chat_threads():
 
 
 @app.get("/api/v1/documents")
-async def list_documents(db: Session = Depends(get_db)):
+async def list_documents(db: Session = Depends(get_db), x_user_id: str | None = Header(None)):
     from app.models import DocumentRecord
 
-    docs = db.query(DocumentRecord).order_by(DocumentRecord.created_at.desc()).all()
+    query = db.query(DocumentRecord)
+    if x_user_id:
+        query = query.filter(DocumentRecord.owner_id == x_user_id)
+        
+    docs = query.order_by(DocumentRecord.created_at.desc()).all()
     return [
         {
             "id": doc.id,
@@ -378,13 +385,16 @@ async def list_documents(db: Session = Depends(get_db)):
 
 
 @app.delete("/api/v1/documents/{document_id}")
-async def delete_document(document_id: str, db: Session = Depends(get_db)):
+async def delete_document(document_id: str, db: Session = Depends(get_db), x_user_id: str | None = Header(None)):
     from app.models import DocumentRecord
     from core.storage.minio_client import get_storage
 
     document = db.query(DocumentRecord).filter(DocumentRecord.id == document_id).first()
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
+        
+    if x_user_id and document.owner_id and document.owner_id != x_user_id:
+        raise HTTPException(status_code=403, detail="Forbidden")
 
     minio_storage = get_storage()
     await minio_storage.remove_file(f"{document.id}_{document.filename}")
