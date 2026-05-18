@@ -19,8 +19,11 @@ from core.services.document_processor import process_document
 from core.memory.session_manager import format_chat_history, get_chat_history, save_chat_message
 from core.retrievers.document_retriever import RetrieverPipeline
 from core.storage.qdrant_client import QdrantManager
+from app.routers import auth, users
 
 app = FastAPI()
+app.include_router(auth.router)
+app.include_router(users.router)
 
 
 @app.on_event("startup")
@@ -298,24 +301,26 @@ async def upload_document(
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
-@app.post("/api/v1/auth/login")
-async def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    from app.models import User
-    import bcrypt
+# @app.post("/api/v1/auth/login")
+# async def login(payload: LoginRequest, db: Session = Depends(get_db)):
+#     from app.models import User
+#     import bcrypt
 
-    user = db.query(User).filter(User.email == payload.email).first()
-    if not user or not bcrypt.checkpw(payload.password.encode("utf-8"), user.hashed_password.encode("utf-8")):
-        raise HTTPException(status_code=401, detail="Email hoặc mật khẩu không đúng.")
+#     user = db.query(User).filter(User.email == payload.email).first()
+#     if not user or not bcrypt.checkpw(payload.password.encode("utf-8"), user.hashed_password.encode("utf-8")):
+#         raise HTTPException(status_code=401, detail="Email hoặc mật khẩu không đúng.")
 
-    return {
-        "token": str(uuid.uuid4()),
-        "user": {
-            "id": user.id,
-            "name": user.username,
-            "email": user.email,
-            "role": user.role,
-        },
-    }
+#     return {
+#         "token": str(uuid.uuid4()),
+#         "user": {
+#             "id": user.id,
+#             "name": user.username,
+#             "email": user.email,
+#             "role": user.role,
+#         },
+#     }
+
+
 
 
 @app.get("/api/v1/chat/{session_id}")
