@@ -18,6 +18,7 @@ from contextlib import asynccontextmanager
 from core.agents.ragchain import create_rag_agent, stream_agent_answer
 from core.memory.session_manager import get_chat_history, save_chat_message
 from core.retrievers.document_retriever import RetrieverPipeline
+from core.services.document_processor import process_document
 from core.storage.qdrant_client import QdrantManager
 
 @asynccontextmanager
@@ -217,6 +218,7 @@ def _enqueue_document_processing(
     temp_file_path: str,
     filename: str,
     storage_key: str,
+    db: Session = None,
 ) -> None:
     processing_mode = os.getenv("DOCUMENT_PROCESSING_MODE", "auto").lower()
 
@@ -231,9 +233,15 @@ def _enqueue_document_processing(
         from app.worker import process_document_task
 
         try:
-            process_document_task.delay(
+            task = process_document_task.delay(
                 document_id, temp_file_path, filename, storage_key
             )
+            if db:
+                from app.models import DocumentRecord
+                doc = db.query(DocumentRecord).filter(DocumentRecord.id == document_id).first()
+                if doc:
+                    doc.celery_task_id = task.id
+                    db.commit()
             return
         except Exception as exc:
             print(f"Celery unavailable ({exc}), falling back to in-process processing.")
@@ -267,6 +275,7 @@ async def upload_document(
         with open(temp_file_path, "wb+") as file_object:
             shutil.copyfileobj(file.file, file_object)
 
+        file_size = os.path.getsize(temp_file_path)
         file.file.seek(0)
 
         minio_storage = get_storage()
@@ -274,17 +283,18 @@ async def upload_document(
         if not uploaded:
             raise HTTPException(status_code=500, detail="Không thể lưu file lên MinIO.")
 
-        new_doc = DocumentRecord(id=doc_id, filename=file.filename, status="processing", owner_id=x_user_id)
+        new_doc = DocumentRecord(id=doc_id, filename=file.filename, status="processing", owner_id=x_user_id, file_size=file_size)
         db.add(new_doc)
         db.commit()
 
         _enqueue_document_processing(
-            background_tasks, doc_id, temp_file_path, file.filename, storage_key
+            background_tasks, doc_id, temp_file_path, file.filename, storage_key, db
         )
 
         return {
             "id": doc_id,
             "name": file.filename,
+            "size":file.size,
             "status": "processing",
             "message": "File đã được tải lên và đang được AI phân tích ngầm!",
         }
@@ -310,6 +320,11 @@ async def login(payload: LoginRequest, db: Session = Depends(get_db)):
             "role": user.role,
         },
     }
+
+
+@app.get("/api/v1/chat/threads")
+async def get_chat_threads():
+    return []
 
 
 @app.get("/api/v1/chat/{session_id}")
@@ -341,24 +356,38 @@ async def send_chat_message(session_id: str, payload: ChatMessageRequest, x_user
             return "Không tìm thấy thông tin nào phù hợp trong tài liệu."
         return retriever.format_results(results)
         
-    agent = create_rag_agent(search_func)
-    answer = ""
-    async for token in stream_agent_answer(agent, question, history_messages):
-        answer += token
+    try:
+        agent = create_rag_agent(search_func)
+        answer = ""
+        async for token in stream_agent_answer(agent, question, history_messages):
+            answer += token
 
-    save_chat_message(session_id=session_id, user_message=question, ai_message=answer)
-    return {
-        "id": str(uuid.uuid4()),
-        "role": "assistant",
-        "content": answer,
-        "createdAt": datetime.utcnow().isoformat(),
-        "usedRag": answer_mode == "rag",
-    }
+        save_chat_message(session_id=session_id, user_message=question, ai_message=answer)
+        return {
+            "id": str(uuid.uuid4()),
+            "role": "assistant",
+            "content": answer,
+            "createdAt": datetime.utcnow().isoformat(),
+        }
+    except Exception as e:
+        import traceback
+        error_details = traceback.format_exc()
+        # Trả về 200 OK nhưng nội dung là thông báo lỗi để hiện thẳng lên UI chat
+        return {
+            "id": str(uuid.uuid4()),
+            "role": "assistant",
+            "content": f"Hệ thống gặp lỗi nội bộ:\n```text\n{error_details}\n```",
+            "createdAt": datetime.utcnow().isoformat(),
+        }
 
 
-@app.get("/api/v1/chat/threads")
-async def get_chat_threads():
-    return []
+def format_size(size_bytes: int) -> str:
+    if size_bytes < 1024:
+        return f"{size_bytes} B"
+    elif size_bytes < 1024 * 1024:
+        return f"{size_bytes / 1024:.1f} KB"
+    else:
+        return f"{size_bytes / (1024 * 1024):.1f} MB"
 
 
 @app.get("/api/v1/documents")
@@ -376,7 +405,7 @@ async def list_documents(db: Session = Depends(get_db), x_user_id: str | None = 
             "name": doc.filename,
             "description": None,
             "sourceUrl": None,
-            "size": "0 KB",
+            "size": format_size(doc.file_size) if getattr(doc, "file_size", None) else "0 KB",
             "status": doc.status or "processing",
             "uploadDate": doc.created_at.isoformat() if doc.created_at else "",
         }
@@ -406,3 +435,39 @@ async def delete_document(document_id: str, db: Session = Depends(get_db), x_use
     db.delete(document)
     db.commit()
     return {"message": "Document deleted"}
+
+
+@app.post("/api/v1/documents/{document_id}/cancel")
+async def cancel_document_processing(document_id: str, db: Session = Depends(get_db), x_user_id: str | None = Header(None)):
+    from app.models import DocumentRecord
+    from core.storage.minio_client import get_storage
+    
+    document = db.query(DocumentRecord).filter(DocumentRecord.id == document_id).first()
+    if not document:
+        raise HTTPException(status_code=404, detail="Document not found")
+        
+    if x_user_id and document.owner_id and document.owner_id != x_user_id:
+        raise HTTPException(status_code=403, detail="Forbidden")
+
+    # Revoke Celery Task if exists
+    if document.celery_task_id:
+        try:
+            from app.worker import celery_app
+            celery_app.control.revoke(document.celery_task_id, terminate=True)
+        except Exception as e:
+            print(f"Failed to revoke celery task: {e}")
+
+    # Delete from MinIO
+    minio_storage = get_storage()
+    await minio_storage.remove_file(f"{document.id}_{document.filename}")
+    
+    # Delete from Qdrant
+    QdrantManager(host=os.getenv("QDRANT_HOST", "localhost"), port=int(os.getenv("QDRANT_PORT", "6333"))).delete_by_doc_id(
+        collection_name=os.getenv("QDRANT_COLLECTION", "rag_documents"),
+        doc_id=document_id,
+    )
+
+    # Delete record from Postgres
+    db.delete(document)
+    db.commit()
+    return {"message": "Document processing cancelled and file deleted"}

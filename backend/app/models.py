@@ -25,7 +25,9 @@ class DocumentRecord(Base):
     id = Column(String, primary_key=True, index=True)
     filename = Column(String, nullable=False)
     status = Column(String, default="pending")
+    celery_task_id = Column(String, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
+    file_size = Column(Integer, nullable=True)
     
     owner_id = Column(String, ForeignKey("users.id"))
     owner = relationship("User", back_populates="documents")

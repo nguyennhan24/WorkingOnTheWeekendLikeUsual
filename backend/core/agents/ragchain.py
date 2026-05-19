@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, AIMessage
 from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langgraph-prebuilt import create_react_agent
+from langgraph.prebuilt import create_react_agent
 
 load_dotenv()
 
@@ -17,7 +17,7 @@ def get_llm() -> ChatGoogleGenerativeAI:
         raise RuntimeError("Missing GOOGLE_API_KEY environment variable.")
 
     return ChatGoogleGenerativeAI(
-        model=os.getenv("RAG_LLM_MODEL", "gemini-3-flash-preview"),
+        model=os.getenv("RAG_LLM_MODEL", "gemini-2.5-flash"),
         temperature=0.3,
         google_api_key=api_key,
     )

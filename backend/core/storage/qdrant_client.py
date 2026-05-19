@@ -21,7 +21,14 @@ class QdrantManager:
         else:
             self.client = QdrantClient(host=host, port=port)
         
-        self.vector_size = get_embedding_model().get_embedding_dimension()
+        # Lazy init — model chỉ load khi thực sự cần, không load khi khởi động container
+        self._vector_size = None
+
+    @property
+    def vector_size(self):
+        if self._vector_size is None:
+            self._vector_size = get_embedding_model().get_embedding_dimension()
+        return self._vector_size
 
     # Tạo không gian để lưu trữ
     def create_collection(self, collection_name: str):
@@ -108,7 +115,11 @@ class QdrantManager:
         except Exception as e:
             print(f"Error in deleting: {e}")
 
-qdrant_db = QdrantManager()
+# Lazy singleton — chỉ tạo instance khi gọi get_qdrant(), không tạo khi import module
+_qdrant_db = None
 
 def get_qdrant():
-    return qdrant_db
+    global _qdrant_db
+    if _qdrant_db is None:
+        _qdrant_db = QdrantManager()
+    return _qdrant_db
