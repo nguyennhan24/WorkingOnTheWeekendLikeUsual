@@ -1,16 +1,27 @@
 // src/pages/admin/AdminPage.tsx
+import { useState, useEffect } from "react";
 import { useAuthStore } from "../../store/useAuthStore";
 import { AppLayout } from "../../layout/AppLayout";
 import { DocumentList } from "../../features/admin/component/DocumentList"; 
 import { UploadZone } from "../../features/admin/component/UploadZone";
 import { ChatSession } from "../../features/chat/chatdashboard";
+import { chatService } from "../../services/chatService";
 
 export function AdminPage() {
   // Lấy hàm Đăng xuất từ store
   const logout = useAuthStore((state) => state.logout);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
-  // Tạo mảng rỗng cho admin (hoặc lấy từ context nếu cần)
-  const adminSessions: ChatSession[] = [];
+  // Fetch lịch sử chat từ API
+  const [adminSessions, setAdminSessions] = useState<ChatSession[]>([]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      chatService.fetchThreads()
+        .then((data: any) => setAdminSessions(data))
+        .catch(err => console.error("Error fetching threads in admin:", err));
+    }
+  }, [isAuthenticated]);
 
   return (
     <AppLayout sessions={adminSessions} onNewChat={() => {}}>
@@ -36,4 +47,4 @@ export function AdminPage() {
       </div>
     </AppLayout>
   );
-}
+}

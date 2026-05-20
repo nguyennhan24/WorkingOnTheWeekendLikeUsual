@@ -13,7 +13,6 @@ import {
   X 
 } from 'lucide-react';
 import { chatService } from '../../services/chatService';
-import KnowledgeBasePage from '../../page/admin/src/knowledgebase';
 
 export type Role = 'user' | 'assistant';
 
@@ -43,9 +42,6 @@ export default function ChatWindow() {
   
   const location = useLocation();
   const sessionId = new URLSearchParams(location.search).get('id') || 'default';
-
-  // State quản lý việc Bật/Tắt Modal thêm tài liệu
-  const [isKBModalOpen, setIsKBModalOpen] = useState(false);
  
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -310,15 +306,6 @@ export default function ChatWindow() {
       {/* Input Area */}
       <div className="p-4 bg-[#0a0a0a] border-t border-white/5 shrink-0">
         <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
-          <button 
-            type="button"
-            onClick={() => setIsKBModalOpen(true)}
-            className="p-3 bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white rounded-xl transition-colors"
-            title="Tải thêm tài liệu"
-          >
-            <Plus className="h-5 w-5" />
-          </button>
-
           <div className="relative flex-1">
             <input
               type="text"
@@ -346,12 +333,6 @@ export default function ChatWindow() {
         .scrollbar-custom:hover::-webkit-scrollbar-thumb { background: #27272a; }
         .scrollbar-custom::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
       `}</style>
-
-      {/* Modal Knowledge Base */}
-      {isKBModalOpen && (
-        <KnowledgeBasePage onClose={() => setIsKBModalOpen(false)} />
-      )}
-
     </div>
   );
 }

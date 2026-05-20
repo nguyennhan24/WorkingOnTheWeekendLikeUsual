@@ -16,6 +16,8 @@ class User(Base):
     hashed_password = Column(String, nullable=False)
     role = Column(String, default="user") # 'admin' or 'user'
     created_at = Column(DateTime, default=datetime.utcnow)
+    preferred_llm_provider = Column(String, default="gemini")
+    preferred_llm_model = Column(String, default="gemini-2.5-flash-lite")
 
     documents = relationship("DocumentRecord", back_populates="owner")
 
@@ -31,3 +33,14 @@ class DocumentRecord(Base):
     
     owner_id = Column(String, ForeignKey("users.id"))
     owner = relationship("User", back_populates="documents")
+
+class ChatThread(Base):
+    __tablename__ = "chat_threads"
+
+    id = Column(String, primary_key=True, default=generate_uuid, index=True)
+    user_id = Column(String, ForeignKey("users.id"), index=True, nullable=False)
+    title = Column(String, default="Cuộc trò chuyện mới")
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    # Note: user relation not explicitly needed on both sides right now, but keeping simple

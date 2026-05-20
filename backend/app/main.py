@@ -16,10 +16,18 @@ from sqlalchemy.orm import Session
 from contextlib import asynccontextmanager
 
 from core.agents.ragchain import create_rag_agent, stream_agent_answer
+from core.llm.factory import get_available_models
+from core.llm.config import LLMConfig
 from core.memory.session_manager import get_chat_history, save_chat_message
 from core.retrievers.document_retriever import RetrieverPipeline
 from core.services.document_processor import process_document
 from core.storage.qdrant_client import QdrantManager
+from core.deps import get_current_user
+from app.db import Base, engine, get_db
+from app.models import User, DocumentRecord, ChatThread
+from app.routers import auth, users
+
+app = FastAPI()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -36,6 +44,9 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(lifespan=lifespan)
+
+app.include_router(auth.router)
+app.include_router(users.router)
 
 
 app.add_middleware(
@@ -63,21 +74,16 @@ class ChatMessageRequest(BaseModel):
     content: str
 
 
+class UserLLMPreferencesRequest(BaseModel):
+    preferred_llm_provider: str = "gemini"
+    preferred_llm_model: str = "gemini-2.5-flash-lite"
+
+
 def serialize_chat_message(message) -> dict:
     return {
         "role": "user" if message.type == "human" else "assistant",
         "content": message.content,
     }
-
-
-def get_db():
-    from app.db import SessionLocal
-
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @lru_cache(maxsize=1)
@@ -101,13 +107,15 @@ async def stream_answer_characters(
     question: str,
     session_id: str,
     top_k: int,
+    provider: str = "gemini",
+    model: str = "gemini-2.5-flash-lite",
     x_user_id: str | None = None,
     filter_doc_ids: list[str] | None = None
 ) -> AsyncIterator[str]:
     history_messages = get_chat_history(session_id=session_id, limit=5)
 
     retriever = get_retriever_pipeline()
-    
+
     def search_func(query: str) -> str:
         if x_user_id and filter_doc_ids is not None and len(filter_doc_ids) == 0:
             return "Bạn chưa tải lên tài liệu nào. Vui lòng tải tài liệu lên trước khi tìm kiếm."
@@ -115,8 +123,8 @@ async def stream_answer_characters(
         if not results:
             return "Không tìm thấy thông tin nào phù hợp trong tài liệu."
         return retriever.format_results(results)
-        
-    agent = create_rag_agent(search_func)
+
+    agent = create_rag_agent(search_func, provider=provider, model=model)
     full_answer = ""
 
     async for token in stream_agent_answer(agent, question, history_messages):
@@ -136,7 +144,7 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
 @app.post("/api/v1/chat/stream")
-async def stream_chat(payload: ChatStreamRequest, x_user_id: str | None = Header(None), db: Session = Depends(get_db)):
+async def stream_chat(payload: ChatStreamRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     question = payload.question.strip()
     if not question:
         raise HTTPException(status_code=400, detail="Question must not be empty.")
@@ -145,10 +153,25 @@ async def stream_chat(payload: ChatStreamRequest, x_user_id: str | None = Header
     top_k = max(1, min(payload.top_k, 10))
 
     filter_doc_ids = None
-    if x_user_id:
-        from app.models import DocumentRecord
-        user_docs = db.query(DocumentRecord).filter(DocumentRecord.owner_id == x_user_id).all()
+    provider = "gemini"
+    model = "gemini-2.5-flash-lite"
+    x_user_id = None
+
+    if current_user:
+        x_user_id = current_user.id
+        user_docs = db.query(DocumentRecord).filter(DocumentRecord.owner_id == current_user.id).all()
         filter_doc_ids = [doc.id for doc in user_docs]
+
+        provider = current_user.preferred_llm_provider or "gemini"
+        model = current_user.preferred_llm_model or "gemini-2.5-flash-lite"
+            
+        thread = db.query(ChatThread).filter(ChatThread.id == session_id).first()
+        if not thread:
+            words = question.split()
+            title = " ".join(words[:5]) + ("..." if len(words) > 5 else "")
+            new_thread = ChatThread(id=session_id, user_id=current_user.id, title=title)
+            db.add(new_thread)
+            db.commit()
 
     async def sse_event_generator():
         try:
@@ -157,6 +180,8 @@ async def stream_chat(payload: ChatStreamRequest, x_user_id: str | None = Header
                 question=question,
                 session_id=session_id,
                 top_k=top_k,
+                provider=provider,
+                model=model,
                 x_user_id=x_user_id,
                 filter_doc_ids=filter_doc_ids
             ):
@@ -171,6 +196,8 @@ async def stream_chat(payload: ChatStreamRequest, x_user_id: str | None = Header
                 question=question,
                 session_id=session_id,
                 top_k=top_k,
+                provider=provider,
+                model=model,
                 x_user_id=x_user_id,
                 filter_doc_ids=filter_doc_ids
             ):
@@ -250,15 +277,48 @@ def _enqueue_document_processing(
     )
 
 
+@app.get("/api/v1/models/available")
+async def get_available_models_endpoint():
+    """Get list of available LLM models by provider."""
+    return get_available_models()
+
+
+@app.post("/api/v1/users/preferences/llm")
+async def update_llm_preferences(
+    config: LLMConfig, 
+    db: Session = Depends(get_db), 
+    current_user: User = Depends(get_current_user)
+):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    user = current_user
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    user.preferred_llm_provider = config.provider
+    user.preferred_llm_model = config.model
+    db.commit()
+
+    return {
+        "message": "LLM preferences updated",
+        "preferred_llm_provider": user.preferred_llm_provider,
+        "preferred_llm_model": user.preferred_llm_model
+    }
+
+
 @app.post("/api/v1/documents/upload")
 async def upload_document(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
-    x_user_id: str | None = Header(None)
+    current_user: User = Depends(get_current_user)
 ):
     from app.models import DocumentRecord
     from core.storage.minio_client import get_storage
+
+    if not current_user or current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới có quyền tải lên tài liệu.")
 
     if not file.filename:
         raise HTTPException(status_code=400, detail="Filename is required.")
@@ -282,7 +342,7 @@ async def upload_document(
         if not uploaded:
             raise HTTPException(status_code=500, detail="Không thể lưu file lên MinIO.")
 
-        new_doc = DocumentRecord(id=doc_id, filename=file.filename, status="processing", owner_id=x_user_id, file_size=file_size)
+        new_doc = DocumentRecord(id=doc_id, filename=file.filename, status="processing", owner_id=current_user.id, file_size=file_size)
         db.add(new_doc)
         db.commit()
 
@@ -301,51 +361,75 @@ async def upload_document(
         raise HTTPException(status_code=500, detail=str(e)) from e
 
 
-@app.post("/api/v1/auth/login")
-async def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    from app.models import User
-    import bcrypt
+# @app.post("/api/v1/auth/login")
+# async def login(payload: LoginRequest, db: Session = Depends(get_db)):
+#     from app.models import User
+#     import bcrypt
 
-    user = db.query(User).filter(User.email == payload.email).first()
-    if not user or not bcrypt.checkpw(payload.password.encode("utf-8"), user.hashed_password.encode("utf-8")):
-        raise HTTPException(status_code=401, detail="Email hoặc mật khẩu không đúng.")
+#     user = db.query(User).filter(User.email == payload.email).first()
+#     if not user or not bcrypt.checkpw(payload.password.encode("utf-8"), user.hashed_password.encode("utf-8")):
+#         raise HTTPException(status_code=401, detail="Email hoặc mật khẩu không đúng.")
 
-    return {
-        "token": str(uuid.uuid4()),
-        "user": {
-            "id": user.id,
-            "name": user.username,
-            "email": user.email,
-            "role": user.role,
-        },
-    }
-
+#     return {
+#         "token": str(uuid.uuid4()),
+#         "user": {
+#             "id": user.id,
+#             "name": user.username,
+#             "email": user.email,
+#             "role": user.role,
+#         },
+#     }
 
 @app.get("/api/v1/chat/threads")
-async def get_chat_threads():
-    return []
+async def get_chat_threads(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not current_user:
+        return []
+    from app.models import ChatThread
+    threads = db.query(ChatThread).filter(ChatThread.user_id == current_user.id).order_by(ChatThread.updated_at.desc()).all()
+    return [{"id": t.id, "title": t.title, "lastMessage": "Đã xem", "timestamp": t.updated_at.isoformat()} for t in threads]
 
 
 @app.get("/api/v1/chat/{session_id}")
-async def read_chat_session(session_id: str):
+async def read_chat_session(session_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    from app.models import ChatThread
+    thread = db.query(ChatThread).filter(ChatThread.id == session_id, ChatThread.user_id == current_user.id).first()
+    if not thread:
+        raise HTTPException(status_code=404, detail="Session not found")
     messages = get_chat_history(session_id=session_id, limit=50)
     return [serialize_chat_message(message) for message in messages]
 
 
 @app.post("/api/v1/chat/{session_id}/message")
-async def send_chat_message(session_id: str, payload: ChatMessageRequest, x_user_id: str | None = Header(None), db: Session = Depends(get_db)):
+async def send_chat_message(session_id: str, payload: ChatMessageRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     question = payload.content.strip()
     if not question:
         raise HTTPException(status_code=400, detail="Question must not be empty.")
 
     filter_doc_ids = None
-    if x_user_id:
-        from app.models import DocumentRecord
-        user_docs = db.query(DocumentRecord).filter(DocumentRecord.owner_id == x_user_id).all()
+    provider = "gemini"
+    model = "gemini-2.5-flash-lite"
+    x_user_id = None
+
+    if current_user:
+        x_user_id = current_user.id
+        user_docs = db.query(DocumentRecord).filter(DocumentRecord.owner_id == current_user.id).all()
         filter_doc_ids = [doc.id for doc in user_docs]
 
+        provider = current_user.preferred_llm_provider or "gemini"
+        model = current_user.preferred_llm_model or "gemini-2.5-flash-lite"
+            
+        thread = db.query(ChatThread).filter(ChatThread.id == session_id).first()
+        if not thread:
+            words = question.split()
+            title = " ".join(words[:5]) + ("..." if len(words) > 5 else "")
+            new_thread = ChatThread(id=session_id, user_id=current_user.id, title=title)
+            db.add(new_thread)
+            db.commit()
+
     history_messages = get_chat_history(session_id=session_id, limit=5)
-    
+
     retriever = get_retriever_pipeline()
     def search_func(query: str) -> str:
         if x_user_id and filter_doc_ids is not None and len(filter_doc_ids) == 0:
@@ -354,9 +438,9 @@ async def send_chat_message(session_id: str, payload: ChatMessageRequest, x_user
         if not results:
             return "Không tìm thấy thông tin nào phù hợp trong tài liệu."
         return retriever.format_results(results)
-        
+
     try:
-        agent = create_rag_agent(search_func)
+        agent = create_rag_agent(search_func, provider=provider, model=model)
         answer = ""
         async for token in stream_agent_answer(agent, question, history_messages):
             answer += token
@@ -371,7 +455,6 @@ async def send_chat_message(session_id: str, payload: ChatMessageRequest, x_user
     except Exception as e:
         import traceback
         error_details = traceback.format_exc()
-        # Trả về 200 OK nhưng nội dung là thông báo lỗi để hiện thẳng lên UI chat
         return {
             "id": str(uuid.uuid4()),
             "role": "assistant",
@@ -390,12 +473,12 @@ def format_size(size_bytes: int) -> str:
 
 
 @app.get("/api/v1/documents")
-async def list_documents(db: Session = Depends(get_db), x_user_id: str | None = Header(None)):
+async def list_documents(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     from app.models import DocumentRecord
 
     query = db.query(DocumentRecord)
-    if x_user_id:
-        query = query.filter(DocumentRecord.owner_id == x_user_id)
+    if current_user:
+        query = query.filter(DocumentRecord.owner_id == current_user.id)
         
     docs = query.order_by(DocumentRecord.created_at.desc()).all()
     return [
@@ -413,15 +496,18 @@ async def list_documents(db: Session = Depends(get_db), x_user_id: str | None = 
 
 
 @app.delete("/api/v1/documents/{document_id}")
-async def delete_document(document_id: str, db: Session = Depends(get_db), x_user_id: str | None = Header(None)):
+async def delete_document(document_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     from app.models import DocumentRecord
     from core.storage.minio_client import get_storage
+
+    if not current_user or current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới có quyền xóa tài liệu.")
 
     document = db.query(DocumentRecord).filter(DocumentRecord.id == document_id).first()
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
         
-    if x_user_id and document.owner_id and document.owner_id != x_user_id:
+    if current_user and document.owner_id and document.owner_id != current_user.id:
         raise HTTPException(status_code=403, detail="Forbidden")
 
     minio_storage = get_storage()
@@ -437,7 +523,7 @@ async def delete_document(document_id: str, db: Session = Depends(get_db), x_use
 
 
 @app.post("/api/v1/documents/{document_id}/cancel")
-async def cancel_document_processing(document_id: str, db: Session = Depends(get_db), x_user_id: str | None = Header(None)):
+async def cancel_document_processing(document_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     from app.models import DocumentRecord
     from core.storage.minio_client import get_storage
     
@@ -445,7 +531,7 @@ async def cancel_document_processing(document_id: str, db: Session = Depends(get
     if not document:
         raise HTTPException(status_code=404, detail="Document not found")
         
-    if x_user_id and document.owner_id and document.owner_id != x_user_id:
+    if current_user and document.owner_id and document.owner_id != current_user.id:
         raise HTTPException(status_code=403, detail="Forbidden")
 
     # Revoke Celery Task if exists

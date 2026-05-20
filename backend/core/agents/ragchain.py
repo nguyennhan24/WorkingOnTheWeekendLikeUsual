@@ -1,26 +1,27 @@
 import os
-from functools import lru_cache
 from typing import AsyncIterator, Callable, List
 
 from dotenv import load_dotenv
-from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, AIMessage
-from langchain_core.tools import tool
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langgraph.prebuilt import create_react_agent
+from langchain_core.messages import BaseMessage, HumanMessage
+from langchain_core.tools import StructuredTool
+from langchain_core.language_models import BaseChatModel
+from langchain.agents import create_agent
+from core.llm.factory import create_llm
 
 load_dotenv()
 
-@lru_cache(maxsize=1)
-def get_llm() -> ChatGoogleGenerativeAI:
-    api_key = os.getenv("GOOGLE_API_KEY")
-    if not api_key:
-        raise RuntimeError("Missing GOOGLE_API_KEY environment variable.")
 
-    return ChatGoogleGenerativeAI(
-        model=os.getenv("RAG_LLM_MODEL", "gemini-2.5-flash"),
-        temperature=0.3,
-        google_api_key=api_key,
-    )
+def get_llm(provider: str = None, model: str = None) -> BaseChatModel:
+    """Get LLM instance from factory.
+
+    Args:
+        provider: LLM provider name (default: from env DEFAULT_LLM_PROVIDER)
+        model: Model name (default: from env DEFAULT_LLM_MODEL)
+    """
+    provider = provider or os.getenv("DEFAULT_LLM_PROVIDER", "gemini")
+    model = model or os.getenv("DEFAULT_LLM_MODEL", "gemini-2.5-flash-lite")
+    return create_llm(provider, model)
+
 
 SYSTEM_PROMPT = """Bạn là trợ lý AI thông minh trong ứng dụng hỏi đáp tài liệu.
 
@@ -41,30 +42,37 @@ Quy tắc quan trọng:
 - Dùng | | cho bảng khi cần so sánh thông tin
 """
 
-from langchain_core.tools import StructuredTool
 
-def create_rag_agent(search_func: Callable[[str], str]):
+def create_rag_agent(search_func: Callable[[str], str], provider: str = "gemini", model: str = "gemini-2.5-flash-lite"):
+    """Create RAG agent with specified LLM provider and model.
+
+    Args:
+        search_func: Function to search documents
+        provider: LLM provider name
+        model: Model name for the provider
+    """
     search_documents = StructuredTool.from_function(
         func=search_func,
         name="search_documents",
         description="Tìm kiếm thông tin từ các tài liệu PDF của người dùng để lấy ngữ cảnh trả lời."
     )
 
-    llm = get_llm()
-    return create_react_agent(
-        llm, 
-        tools=[search_documents]
+    llm = get_llm(provider, model)
+    return create_agent(
+        llm,
+        tools=[search_documents],
+        system_prompt=SYSTEM_PROMPT
     )
+
 
 async def stream_agent_answer(
     agent,
     question: str,
     chat_history: List[BaseMessage],
 ) -> AsyncIterator[str]:
-    
-    sys_msg = SystemMessage(content=SYSTEM_PROMPT)
-    messages = [sys_msg] + chat_history + [HumanMessage(content=question)]
-    
+
+    messages = list(chat_history) + [HumanMessage(content=question)]
+
     # astream_events allows us to stream token by token even from inside a tool-calling agent
     async for event in agent.astream_events({"messages": messages}, version="v2"):
         kind = event["event"]
