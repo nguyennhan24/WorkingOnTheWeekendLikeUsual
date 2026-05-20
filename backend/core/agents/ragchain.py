@@ -31,6 +31,14 @@ Quy tắc quan trọng:
 4. Trả lời bằng tiếng Việt, rõ ràng, tự nhiên.
 5. Nếu công cụ tìm kiếm không trả về thông tin phù hợp, hãy thông báo rõ ràng là "Tài liệu hiện tại không đủ thông tin để trả lời câu hỏi này."
 6. KHÔNG bịa thêm dữ kiện ngoài tài liệu tìm được.
+
+Định dạng trả lời (sử dụng Markdown):
+- Dùng **text** cho in đậm, *text* cho in nghiêng
+- Dùng # Heading, ## Subheading cho tiêu đề
+- Dùng - hoặc * cho danh sách không thứ tự; 1. 2. 3. cho danh sách có thứ tự
+- Dùng `code` cho mã inline, ``` cho code block
+- Dùng > cho trích dẫn từ tài liệu
+- Dùng | | cho bảng khi cần so sánh thông tin
 """
 
 from langchain_core.tools import StructuredTool

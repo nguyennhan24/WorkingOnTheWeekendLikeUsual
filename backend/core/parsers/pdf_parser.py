@@ -1,42 +1,80 @@
 from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pathlib import Path
-
+import re
 import os
-import json # Thêm thư viện này ở đầu file để in dictionary đẹp hơn
+import json
 
 def process_pdf(file_path: str):
     print(f"Reading file: {file_path}...")
     
     # Step 1: PARSER (extract Text + Metadata)
     loader = PyMuPDFLoader(file_path)
-    # load() function will automatically extract text and store page number in metadata
     pages = loader.load() 
     print(f"Found {len(pages)} pages.")
 
+    # Step 2: Preserve structure by normalizing whitespace
+    for page in pages:
+        # Preserve paragraph breaks but normalize multiple spaces
+        text = page.page_content
+        # Replace multiple newlines with double newline (preserve paragraphs)
+        text = re.sub(r'\n{3,}', '\n\n', text)
+        # Replace tabs with spaces
+        text = text.replace('\t', '  ')
+        # Preserve bullet points and numbered lists
+        text = re.sub(r'(\n\s*[-•*])', '\n-', text)
+        text = re.sub(r'(\n\s*\d+\.)', '\n1.', text)
+        page.page_content = text
 
-    # Step 2: CHUNKER (chunk text)
+    # Step 3: CHUNKER (chunk text with structure preservation)
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,       # each chunk contains maximum 1000 char
-        chunk_overlap=200,     # keep 200 characters of overlap between chunks to maintain context
-        separators=["\n\n", "\n", ".", " ", ""] # prioritize splitting at paragraph breaks -> sentence breaks -> space
+        chunk_size=1000,
+        chunk_overlap=200,
+        # Prioritize splitting at structural boundaries
+        separators=[
+            "\n\n",      # Paragraph breaks (highest priority)
+            "\n",        # Line breaks
+            "。",        # Chinese/Japanese period
+            "。",        # Alternative Chinese period
+            "！",        # Chinese exclamation
+            "？",        # Chinese question
+            ".",         # Regular period
+            "!",         # Exclamation
+            "?",         # Question mark
+            "；",        # Chinese semicolon
+            ";",         # Semicolon
+            "，",        # Chinese comma
+            ",",         # Comma
+            " ",         # Space
+            ""           # Character level fallback
+        ]
     )
-    # Put pages into the text splitter, it will return a list of chunks with metadata (including page number)
+    
     chunks = text_splitter.split_documents(pages)
     
-    # Step 3: format output
+    # Step 4: Format output with preserved structure
     final_output = []
     for i, chunk in enumerate(chunks):
+        text = chunk.page_content.strip()
+        
+        # Detect if chunk contains markdown-like structure
+        has_heading = bool(re.search(r'^#+\s', text, re.MULTILINE))
+        has_list = bool(re.search(r'^\s*[-•*]\s', text, re.MULTILINE))
+        has_code = bool(re.search(r'`+', text))
+        
         final_output.append({
             "chunk_id": i + 1,
-            "text": chunk.page_content,
+            "text": text,
             "metadata": {
                 "source_file": file_path,
-                "page_number": chunk.metadata.get("page", 0) + 1 # PyMuPDF counts from 0
+                "page_number": chunk.metadata.get("page", 0) + 1,  # PyMuPDF counts from 0
+                "has_heading": has_heading,
+                "has_list": has_list,
+                "has_code": has_code,
             }
         })
         
-    print(f"Chunk into {len(final_output)} chunks.")
+    print(f"Chunked into {len(final_output)} chunks with structure preservation.")
     return final_output
 
 # TESTING
@@ -46,7 +84,6 @@ if __name__ == "__main__":
 
     pdf_path = current_dir / "pdflatex-4-pages.pdf"
 
-    # testing_minimal_document = process_pdf(r"core\parsers\minimal-document.pdf")
     testing_pdf_latex = process_pdf(str(pdf_path))
     
     # In thử chunk đầu tiên ra xem

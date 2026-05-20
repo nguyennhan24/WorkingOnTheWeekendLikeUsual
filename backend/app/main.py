@@ -121,9 +121,8 @@ async def stream_answer_characters(
 
     async for token in stream_agent_answer(agent, question, history_messages):
         full_answer += token
-        for character in token:
-            yield character
-            await asyncio.sleep(0)
+        yield token
+        await asyncio.sleep(0)
 
     save_chat_message(
         session_id=session_id,
@@ -175,7 +174,7 @@ async def stream_chat(payload: ChatStreamRequest, x_user_id: str | None = Header
                 x_user_id=x_user_id,
                 filter_doc_ids=filter_doc_ids
             ):
-                yield character
+                yield sse_event("token", {'content': character})
         except Exception as exc:
             yield f"\n[ERROR] {exc}\n"
 

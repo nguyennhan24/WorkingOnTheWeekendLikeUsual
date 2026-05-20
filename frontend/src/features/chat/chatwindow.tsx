@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
 import { 
   ArrowLeft, 
   Database, 
@@ -12,9 +13,6 @@ import {
   X 
 } from 'lucide-react';
 import { chatService } from '../../services/chatService';
-
-// 1. IMPORT COMPONENT KNOWLEDGE BASE CỦA BẠN VÀO ĐÂY
-// (Lưu ý: Bạn hãy kiểm tra lại đường dẫn import cho đúng với thư mục thực tế nhé)
 import KnowledgeBasePage from '../../page/admin/src/knowledgebase';
 
 export type Role = 'user' | 'assistant';
@@ -24,7 +22,8 @@ export interface Message {
   role: Role;
   content: string;
   timestamp: number;
-  hasTools?: boolean; 
+  hasTools?: boolean;
+  isMarkdown?: boolean;
 }
 
 interface AttachedFile {
@@ -39,23 +38,20 @@ export default function ChatWindow() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [streamingContent, setStreamingContent] = useState('');
+  const [streamingMessageId, setStreamingMessageId] = useState<string>('');
   
   const location = useLocation();
   const sessionId = new URLSearchParams(location.search).get('id') || 'default';
 
   // State quản lý việc Bật/Tắt Modal thêm tài liệu
   const [isKBModalOpen, setIsKBModalOpen] = useState(false);
-
-  // State quản lý tài liệu đã thêm (Mock data)
-//   const [attachedFiles, setAttachedFiles] = useState<AttachedFile[]>([
-//     { id: '1', name: 'Document_Structure.pdf', type: 'pdf' }
-//   ]);
-  
+ 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isLoading]);
+  }, [messages, isLoading, streamingContent]);
 
   useEffect(() => {
     async function loadHistory() {
@@ -66,6 +62,7 @@ export default function ChatWindow() {
           role: item.role,
           content: item.content,
           timestamp: new Date(item.createdAt).getTime() || Date.now(),
+          isMarkdown: item.isMarkdown ?? true,
         }));
         setMessages(mappedHistory);
       } catch (err) {
@@ -90,17 +87,46 @@ export default function ChatWindow() {
     setMessages((prev) => [...prev, newUserMsg]);
     setInputValue('');
     setIsLoading(true);
+    setStreamingContent('');
+    
+    const assistantMsgId = crypto.randomUUID();
+    setStreamingMessageId(assistantMsgId);
 
     try {
-      const assistantResponse = await chatService.sendMessage(sessionId, newUserMsg.content);
-      const assistantMsg: Message = {
-        id: assistantResponse.id,
-        role: 'assistant',
-        content: assistantResponse.content,
-        timestamp: new Date(assistantResponse.createdAt).getTime() || Date.now(),
-        hasTools: assistantResponse.usedRag === true,
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+      await chatService.streamChatMessage(
+        sessionId,
+        newUserMsg.content,
+        (token) => {
+          setStreamingContent((prev) => prev + token);
+        },
+        (fullMessage) => {
+          const assistantMsg: Message = {
+            id: assistantMsgId,
+            role: 'assistant',
+            content: fullMessage,
+            timestamp: Date.now(),
+            isMarkdown: true,
+          };
+          setMessages((prev) => [...prev, assistantMsg]);
+          setStreamingContent('');
+          setStreamingMessageId('');
+          setIsLoading(false);
+        },
+        (error) => {
+          console.error('Streaming error:', error);
+          const errorMsg: Message = {
+            id: crypto.randomUUID(),
+            role: 'assistant',
+            content: `Có lỗi khi gửi yêu cầu: ${error}. Vui lòng thử lại.`,
+            timestamp: Date.now(),
+            isMarkdown: false,
+          };
+          setMessages((prev) => [...prev, errorMsg]);
+          setStreamingContent('');
+          setStreamingMessageId('');
+          setIsLoading(false);
+        }
+      );
     } catch (error) {
       console.error('Lỗi khi gửi câu hỏi:', error);
       const errorMsg: Message = {
@@ -108,16 +134,64 @@ export default function ChatWindow() {
         role: 'assistant',
         content: 'Có lỗi khi gửi yêu cầu. Vui lòng thử lại.',
         timestamp: Date.now(),
+        isMarkdown: false,
       };
       setMessages((prev) => [...prev, errorMsg]);
-    } finally {
+      setStreamingContent('');
+      setStreamingMessageId('');
       setIsLoading(false);
     }
   };
 
-//   const removeFile = (id: string) => {
-//     setAttachedFiles(prev => prev.filter(f => f.id !== id));
-//   };
+  const renderMessageContent = (msg: Message) => {
+    if (msg.isMarkdown && msg.role === 'assistant') {
+      return (
+        <div className="prose prose-invert max-w-none text-sm">
+          <ReactMarkdown
+            components={{
+              p: ({ children }) => <p className="text-zinc-300 mb-2">{children}</p>,
+              h1: ({ children }) => <h1 className="text-lg font-bold text-white mb-2">{children}</h1>,
+              h2: ({ children }) => <h2 className="text-base font-bold text-white mb-2">{children}</h2>,
+              h3: ({ children }) => <h3 className="text-sm font-bold text-white mb-2">{children}</h3>,
+              ul: ({ children }) => <ul className="list-disc list-inside text-zinc-300 mb-2">{children}</ul>,
+              ol: ({ children }) => <ol className="list-decimal list-inside text-zinc-300 mb-2">{children}</ol>,
+              li: ({ children }) => <li className="mb-1">{children}</li>,
+              blockquote: ({ children }) => <blockquote className="border-l-4 border-blue-500 pl-3 italic text-zinc-400 mb-2">{children}</blockquote>,
+              code: ({ children, inline }) => 
+                inline ? (
+                  <code className="bg-zinc-800 text-orange-400 px-1.5 py-0.5 rounded text-xs font-mono">{children}</code>
+                ) : (
+                  <pre className="bg-zinc-900 text-orange-400 p-3 rounded-md text-xs font-mono overflow-x-auto mb-2">
+                    <code>{children}</code>
+                  </pre>
+                ),
+              a: ({ href, children }) => <a href={href} className="text-blue-400 hover:text-blue-300 underline">{children}</a>,
+              strong: ({ children }) => <strong className="font-bold text-white">{children}</strong>,
+              em: ({ children }) => <em className="italic text-zinc-300">{children}</em>,
+              table: ({ children }) => <table className="border-collapse border border-zinc-700 mb-2">{children}</table>,
+              thead: ({ children }) => <thead className="bg-zinc-800">{children}</thead>,
+              tbody: ({ children }) => <tbody>{children}</tbody>,
+              tr: ({ children }) => <tr className="border border-zinc-700">{children}</tr>,
+              th: ({ children }) => <th className="border border-zinc-700 px-2 py-1 text-left">{children}</th>,
+              td: ({ children }) => <td className="border border-zinc-700 px-2 py-1">{children}</td>,
+            }}
+          >
+            {msg.content}
+          </ReactMarkdown>
+        </div>
+      );
+    }
+
+    return (
+      <div className={`text-sm leading-relaxed whitespace-pre-wrap ${
+        msg.role === 'user' 
+          ? 'text-white' 
+          : 'text-zinc-300'
+      }`}>
+        {msg.content}
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col h-full max-h-[85vh] w-full max-w-4xl mx-auto bg-[#0a0a0a] text-zinc-100 rounded-2xl border border-white/10 shadow-2xl relative overflow-hidden mt-6">
@@ -130,11 +204,6 @@ export default function ChatWindow() {
           </button>
           <div className="flex items-center gap-2">
              <h2 className="font-semibold text-sm">AI Knowledge Assistant</h2>
-             {/* {attachedFiles.length > 0 && (
-               <span className="text-[10px] bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full font-mono">
-                 {attachedFiles.length} docs active
-               </span>
-             )} */}
           </div>
         </div>
         <div className="text-xs text-emerald-500 flex items-center gap-1.5 font-mono">
@@ -155,16 +224,12 @@ export default function ChatWindow() {
             const isUser = msg.role === 'user';
             
             return (
-              // THAY ĐỔI 1: Bọc mỗi tin nhắn bằng div flex w-full
-              // Nếu là User thì đẩy sang phải (justify-end), AI thì sang trái (justify-start)
               <div 
                 key={msg.id} 
                 className={`flex w-full animate-in fade-in duration-500 ${isUser ? 'justify-end' : 'justify-start'}`}
               >
-                {/* Khối chứa nội dung tin nhắn, giới hạn chiều rộng tối đa 85% để không bị full màn */}
                 <div className={`flex flex-col space-y-2 max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
                   
-                  {/* Tên người gửi */}
                   <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
                     {isUser ? 'You' : 'AI Assistant'}
                   </div>
@@ -181,13 +246,12 @@ export default function ChatWindow() {
                   )}
 
                   {/* Nội dung Text */}
-                  {/* Nếu là User: Có viền màu bao quanh. Nếu là AI: Text phẳng */}
-                  <div className={`text-sm leading-relaxed whitespace-pre-wrap ${
+                  <div className={`text-sm leading-relaxed ${
                     isUser 
-                      ? 'bg-zinc-800 text-white px-5 py-3 rounded-2xl rounded-tr-sm shadow-sm' 
-                      : 'text-zinc-300'
+                      ? 'bg-zinc-800 text-white px-5 py-3 rounded-2xl rounded-tr-sm shadow-sm whitespace-pre-wrap' 
+                      : ''
                   }`}>
-                    {msg.content}
+                    {renderMessageContent(msg)}
                   </div>
 
                 </div>
@@ -196,8 +260,40 @@ export default function ChatWindow() {
           })
         )}
         
-        {/* Loading State của AI */}
-        {isLoading && (
+        {/* Streaming Content */}
+        {isLoading && streamingContent && (
+          <div className="flex w-full justify-start">
+            <div className="flex flex-col space-y-2 items-start max-w-[85%]">
+               <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">AI Assistant</div>
+               <div className="prose prose-invert max-w-none text-sm">
+                 <ReactMarkdown
+                   components={{
+                     p: ({ children }) => <p className="text-zinc-300 mb-2">{children}</p>,
+                     h1: ({ children }) => <h1 className="text-lg font-bold text-white mb-2">{children}</h1>,
+                     h2: ({ children }) => <h2 className="text-base font-bold text-white mb-2">{children}</h2>,
+                     h3: ({ children }) => <h3 className="text-sm font-bold text-white mb-2">{children}</h3>,
+                     ul: ({ children }) => <ul className="list-disc list-inside text-zinc-300 mb-2">{children}</ul>,
+                     ol: ({ children }) => <ol className="list-decimal list-inside text-zinc-300 mb-2">{children}</ol>,
+                     li: ({ children }) => <li className="mb-1">{children}</li>,
+                     code: ({ children, inline }) => 
+                       inline ? (
+                         <code className="bg-zinc-800 text-orange-400 px-1.5 py-0.5 rounded text-xs font-mono">{children}</code>
+                       ) : (
+                         <pre className="bg-zinc-900 text-orange-400 p-3 rounded-md text-xs font-mono overflow-x-auto mb-2">
+                           <code>{children}</code>
+                         </pre>
+                       ),
+                   }}
+                 >
+                   {streamingContent}
+                 </ReactMarkdown>
+               </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Loading State của AI (khi chưa có streaming content) */}
+        {isLoading && !streamingContent && (
           <div className="flex w-full justify-start">
             <div className="flex flex-col space-y-2 items-start">
                <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">AI Assistant</div>
@@ -213,23 +309,7 @@ export default function ChatWindow() {
 
       {/* Input Area */}
       <div className="p-4 bg-[#0a0a0a] border-t border-white/5 shrink-0">
-        
-        {/* {attachedFiles.length > 0 && (
-          <div className="flex flex-wrap gap-2 mb-3 px-2">
-            {attachedFiles.map(file => (
-              <div key={file.id} className="flex items-center gap-2 bg-zinc-900 border border-white/5 px-2 py-1 rounded-md text-[11px] text-zinc-400 group/file">
-                <File className="h-3 w-3" />
-                <span className="truncate max-w-[120px]">{file.name}</span>
-                <button onClick={() => removeFile(file.id)} className="hover:text-red-400 transition-colors">
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )} */}
-
         <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
-          {/* THAY ĐỔI 2: Nút thêm tài liệu giờ đây sẽ kích hoạt State Modal */}
           <button 
             type="button"
             onClick={() => setIsKBModalOpen(true)}
@@ -244,7 +324,7 @@ export default function ChatWindow() {
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-            //   placeholder={attachedFiles.length > 0 ? "Hỏi về tài liệu đã chọn..." : "Nhập tin nhắn..."}
+              placeholder="Nhập tin nhắn..."
               disabled={isLoading}
               className="w-full bg-[#111] border border-white/10 text-white rounded-xl pl-4 pr-12 py-3.5 focus:outline-none focus:ring-1 focus:ring-zinc-600 placeholder-zinc-600 text-sm"
             />
@@ -267,7 +347,7 @@ export default function ChatWindow() {
         .scrollbar-custom::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
       `}</style>
 
-      {/* THAY ĐỔI 3: Render Modal KnowledgeBasePage lên trên cùng khi State = true */}
+      {/* Modal Knowledge Base */}
       {isKBModalOpen && (
         <KnowledgeBasePage onClose={() => setIsKBModalOpen(false)} />
       )}
