@@ -4,7 +4,7 @@ import traceback
 
 from app.db import SessionLocal
 from app.models import DocumentRecord
-from core.parsers.pdf_parser import process_pdf
+from core.parsers.pdf_parser import process_pdf, process_advance
 from core.storage.minio_client import get_storage
 from core.storage.qdrant_client import QdrantManager
 
@@ -72,7 +72,7 @@ def process_document(
         local_path = _resolve_local_file(file_path, resolved_storage_key)
         logger.info("Processing document %s from %s", filename, local_path)
 
-        chunks_data = process_pdf(local_path)
+        chunks_data = process_advance(local_path)
         if not chunks_data:
             raise ValueError("PDF has no extractable text.")
 
