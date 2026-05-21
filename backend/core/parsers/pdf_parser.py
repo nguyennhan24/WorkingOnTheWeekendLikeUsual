@@ -90,7 +90,6 @@ if __name__ == "__main__":
 
     # testing_minimal_document = process_pdf(r"core\parsers\minimal-document.pdf")
     testing_pdf_latex = process_pdf(str(table_path))
-    testing_pdf_latex_advance = process_advance(str(table_path))
     
     # In thử chunk đầu tiên ra xem
     # print(testing_minimal_document[0])
@@ -101,8 +100,4 @@ if __name__ == "__main__":
         print(testing_pdf_latex[i])
         print("-" * 50  )
     
-    for i in range(0, min(4, len(testing_pdf_latex_advance))):
-        print(f"Advanced Chunk {i+1}:")
-        print(testing_pdf_latex_advance[i])
-        print("-" * 50  )
     pass
