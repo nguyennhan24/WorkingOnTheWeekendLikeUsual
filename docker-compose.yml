@@ -128,18 +128,22 @@ services:
     mem_limit: 2g
 
   nginx:
-    image: nginx:1.27-alpine
-    container_name: rag_nginx
+    build:
+      context: . # Lấy ngữ cảnh từ thư mục gốc
+      dockerfile: nginx/Dockerfile
     ports:
-      - "80:80" # Mở cổng 80 chuẩn web
-    volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro # Gắn file cấu hình vào (chỉ đọc)
+      - "80:80"
     depends_on:
       - api
       - minio
-    restart: always
-    mem_limit: 32m
 
+  cloudflared: 
+    image: cloudflare/cloudflared:latest 
+    container_name: rag-cloudflared 
+    command: tunnel --no-autoupdate run --protocol http2 --token eyJhIjoiZDM3NzEzMGY0MzAyN2Q2NjEwMGIxNjIzYWY5NDEyZGUiLCJ0IjoiMTQ2MGEwYjEtNmFjNi00ZjIzLTkyZjMtMTlmMGI2YjllZmJkIiwicyI6Ik56bGxaVGcxWVdFdE9EZzFPUzAwT1RFeExXSm1aalV0TUdaaE5qZGlOalkxWkRNeSJ9
+    restart: unless-stopped 
+    depends_on:
+      - nginx
 # Khai báo ổ cứng ảo để không mất dữ liệu khi tắt máy
 volumes:
   minio_data:

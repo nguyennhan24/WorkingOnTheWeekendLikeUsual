@@ -1,0 +1,3994 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+.env.example
+.gitignore
+eslint.config.js
+index.html
+package.json
+public/favicon.svg
+public/icons.svg
+README.md
+src/App.css
+src/App.jsx
+src/App.tsx
+src/App.txt
+src/assets/.gitkeep
+src/assets/DucDung.png
+src/assets/hero.png
+src/assets/NhanNguyen.jpg
+src/assets/PhamMinh.jpg
+src/assets/react.svg
+src/assets/ThanhTrung.jpg
+src/assets/vite.svg
+src/component/common/.gitkeep
+src/component/common/Button/Button.tsx
+src/component/common/Input/Input.tsx
+src/component/common/Modal/Modal.tsx
+src/component/common/ProgressBar/ProgressBar.tsx
+src/component/common/Toast/Toast.tsx
+src/component/common/Toggle/Toggle.tsx
+src/features/admin/.gitkeep
+src/features/admin/component/DocumentList.tsx
+src/features/admin/component/UploadZone.tsx
+src/features/admin/knowledge-base/components/configpanel.tsx
+src/features/admin/knowledge-base/components/documenttable.tsx
+src/features/admin/knowledge-base/components/pipelinetracker.tsx
+src/features/admin/knowledge-base/components/uploadzone.tsx
+src/features/admin/progressBar.jsx
+src/features/admin/types.ts
+src/features/admin/uploadzone.jsx
+src/features/auth/.gitkeep
+src/features/auth/Login.tsx
+src/features/auth/ProtectedRoute.tsx
+src/features/chat/.gitkeep
+src/features/chat/chatdashboard.tsx
+src/features/chat/chatpage.tsx
+src/features/chat/chatwindow.tsx
+src/hooks/useAuth.ts
+src/hooks/useChat.ts
+src/hooks/useDocumentMutations.ts
+src/hooks/useDocuments.ts
+src/index.css
+src/layout/AppLayout.tsx
+src/lib/utils.ts
+src/main.jsx
+src/main.tsx
+src/page/admin/founder.tsx
+src/page/admin/package.json
+src/page/admin/src/.gitkeep
+src/page/admin/src/knowledgebase.tsx
+src/page/admin/subscriptionpage.tsx
+src/page/user/package.json
+src/page/user/src/.gitkeep
+src/pages/admin/AdminPage.tsx
+src/pages/admin/src/.gitkeep
+src/pages/user/ChatPage.tsx
+src/services/.gitkeep
+src/services/apiClient.ts
+src/services/authService.ts
+src/services/chatService.ts
+src/services/documentsService.ts
+src/services/mockData.ts
+src/store/.gitkeep
+src/store/useAuthStore.ts
+src/styles/.gitkeep
+src/types/index.ts
+src/utils/.gitkeep
+src/vite-env.d.ts
+tsconfig.app.json
+tsconfig.app.tsbuildinfo
+tsconfig.json
+tsconfig.node.json
+vite.config.js
+vite.config.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path=".env.example">
+# URL backend (mặc định khi chạy docker-compose)
+VITE_API_URL=http://localhost:8000/api/v1
+
+# Đặt true chỉ khi muốn chạy UI không cần backend
+VITE_USE_MOCK=false
+</file>
+
+<file path=".gitignore">
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+</file>
+
+<file path="eslint.config.js">
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import { defineConfig, globalIgnores } from 'eslint/config'
+
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      js.configs.recommended,
+      tseslint.configs.recommended,
+      reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite,
+    ],
+    languageOptions: {
+      ecmaVersion: 2020,
+      globals: globals.browser,
+    },
+  },
+])
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Life is Good - RAG System</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+    
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</file>
+
+<file path="package.json">
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@radix-ui/react-slot": "^1.2.4",
+    "@radix-ui/react-toast": "^1.2.15",
+    "@radix-ui/react-toggle": "^1.1.10",
+    "@radix-ui/react-toggle-group": "^1.1.11",
+    "@remixicon/react": "^4.9.0",
+    "@tailwindcss/vite": "^4.2.4",
+    "@tanstack/react-query": "^5.5.0",
+    "axios": "^1.7.8",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.8.0",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "react-dropzone": "^15.0.0",
+    "react-markdown": "^9.0.1",
+    "react-router-dom": "^7.14.2",
+    "zustand": "^4.4.0",
+    "tailwind-merge": "^3.5.0",
+    "tailwind-variants": "^3.2.2",
+    "tailwindcss": "^4.2.4"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@types/node": "^24.12.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.2",
+    "globals": "^17.5.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.58.2",
+    "vite": "^8.0.9"
+  }
+}
+</file>
+
+<file path="public/favicon.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="46" fill="none" viewBox="0 0 48 46"><path fill="#863bff" d="M25.946 44.938c-.664.845-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.287c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.497 0-3.578-1.842-3.578H1.237c-.92 0-1.456-1.04-.92-1.788L10.013.474c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.579 1.842 3.579h11.377c.943 0 1.473 1.088.89 1.83L25.947 44.94z" style="fill:#863bff;fill:color(display-p3 .5252 .23 1);fill-opacity:1"/><mask id="a" width="48" height="46" x="0" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M25.842 44.938c-.664.844-2.021.375-2.021-.698V33.937a2.26 2.26 0 0 0-2.262-2.262H10.183c-.92 0-1.456-1.04-.92-1.788l7.48-10.471c1.07-1.498 0-3.579-1.842-3.579H1.133c-.92 0-1.456-1.04-.92-1.787L9.91.473c.214-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.471c-1.07 1.498 0 3.578 1.842 3.578h11.377c.943 0 1.473 1.088.89 1.832L25.843 44.94z" style="fill:#000;fill-opacity:1"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#ede6ff" rx="5.508" ry="14.704" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -4.47 31.516)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#ede6ff" rx="10.399" ry="29.851" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -39.328 7.883)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#7e14ff" rx="5.508" ry="30.487" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -25.913 -14.639)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.814 -32.644 -3.334)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#7e14ff" rx="5.508" ry="30.599" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="matrix(.00324 1 1 -.00324 -34.34 30.47)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#ede6ff" rx="14.072" ry="22.078" style="fill:#ede6ff;fill:color(display-p3 .9275 .9033 1);fill-opacity:1" transform="rotate(93.35 24.506 48.493)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#7e14ff" rx="3.47" ry="21.501" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(89.009 28.708 47.59)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx=".387" cy="8.972" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(39.51 .387 8.972)"/></g><g filter="url(#k)"><ellipse cx="47.523" cy="-6.092" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 47.523 -6.092)"/></g><g filter="url(#l)"><ellipse cx="41.412" cy="6.333" fill="#47bfff" rx="5.971" ry="9.665" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 41.412 6.333)"/></g><g filter="url(#m)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#n)"><ellipse cx="-1.879" cy="38.332" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 -1.88 38.332)"/></g><g filter="url(#o)"><ellipse cx="35.651" cy="29.907" fill="#7e14ff" rx="4.407" ry="29.108" style="fill:#7e14ff;fill:color(display-p3 .4922 .0767 1);fill-opacity:1" transform="rotate(37.892 35.651 29.907)"/></g><g filter="url(#p)"><ellipse cx="38.418" cy="32.4" fill="#47bfff" rx="5.971" ry="15.297" style="fill:#47bfff;fill:color(display-p3 .2799 .748 1);fill-opacity:1" transform="rotate(37.892 38.418 32.4)"/></g></g><defs><filter id="b" width="60.045" height="41.654" x="-19.77" y="16.149" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-54.613" y="-7.533" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-49.64" y="2.03" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-45.045" y="20.029" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-43.513" y="21.178" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="15.756" y="-17.901" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="23.548" y="2.284" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-27.636" y="-22.853" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="20.116" y="-38.415" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="24.641" y="-11.323" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-29.286" y="6.009" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="8.244" y="-2.416" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="18.713" y="10.588" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17158" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="public/icons.svg">
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="bluesky-icon" viewBox="0 0 16 17">
+    <g clip-path="url(#bluesky-clip)"><path fill="#08060d" d="M7.75 7.735c-.693-1.348-2.58-3.86-4.334-5.097-1.68-1.187-2.32-.981-2.74-.79C.188 2.065.1 2.812.1 3.251s.241 3.602.398 4.13c.52 1.744 2.367 2.333 4.07 2.145-2.495.37-4.71 1.278-1.805 4.512 3.196 3.309 4.38-.71 4.987-2.746.608 2.036 1.307 5.91 4.93 2.746 2.72-2.746.747-4.143-1.747-4.512 1.702.189 3.55-.4 4.07-2.145.156-.528.397-3.691.397-4.13s-.088-1.186-.575-1.406c-.42-.19-1.06-.395-2.741.79-1.755 1.24-3.64 3.752-4.334 5.099"/></g>
+    <defs><clipPath id="bluesky-clip"><path fill="#fff" d="M.1.85h15.3v15.3H.1z"/></clipPath></defs>
+  </symbol>
+  <symbol id="discord-icon" viewBox="0 0 20 19">
+    <path fill="#08060d" d="M16.224 3.768a14.5 14.5 0 0 0-3.67-1.153c-.158.286-.343.67-.47.976a13.5 13.5 0 0 0-4.067 0c-.128-.306-.317-.69-.476-.976A14.4 14.4 0 0 0 3.868 3.77C1.546 7.28.916 10.703 1.231 14.077a14.7 14.7 0 0 0 4.5 2.306q.545-.748.965-1.587a9.5 9.5 0 0 1-1.518-.74q.191-.14.372-.293c2.927 1.369 6.107 1.369 8.999 0q.183.152.372.294-.723.437-1.52.74.418.838.963 1.588a14.6 14.6 0 0 0 4.504-2.308c.37-3.911-.63-7.302-2.644-10.309m-9.13 8.234c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.894 0 1.614.82 1.599 1.82.001 1-.705 1.82-1.6 1.82m5.91 0c-.878 0-1.599-.82-1.599-1.82 0-.998.705-1.82 1.6-1.82.893 0 1.614.82 1.599 1.82 0 1-.706 1.82-1.6 1.82"/>
+  </symbol>
+  <symbol id="documentation-icon" viewBox="0 0 21 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="m15.5 13.333 1.533 1.322c.645.555.967.833.967 1.178s-.322.623-.967 1.179L15.5 18.333m-3.333-5-1.534 1.322c-.644.555-.966.833-.966 1.178s.322.623.966 1.179l1.534 1.321"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M17.167 10.836v-4.32c0-1.41 0-2.117-.224-2.68-.359-.906-1.118-1.621-2.08-1.96-.599-.21-1.349-.21-2.848-.21-2.623 0-3.935 0-4.983.369-1.684.591-3.013 1.842-3.641 3.428C3 6.449 3 7.684 3 10.154v2.122c0 2.558 0 3.838.706 4.726q.306.383.713.671c.76.536 1.79.64 3.581.66"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M3 10a2.78 2.78 0 0 1 2.778-2.778c.555 0 1.209.097 1.748-.047.48-.129.854-.503.982-.982.145-.54.048-1.194.048-1.749a2.78 2.78 0 0 1 2.777-2.777"/>
+  </symbol>
+  <symbol id="github-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M9.356 1.85C5.05 1.85 1.57 5.356 1.57 9.694a7.84 7.84 0 0 0 5.324 7.44c.387.079.528-.168.528-.376 0-.182-.013-.805-.013-1.454-2.165.467-2.616-.935-2.616-.935-.349-.91-.864-1.143-.864-1.143-.71-.48.051-.48.051-.48.787.051 1.2.805 1.2.805.695 1.194 1.817.857 2.268.649.064-.507.27-.857.49-1.052-1.728-.182-3.545-.857-3.545-3.87 0-.857.31-1.558.8-2.104-.078-.195-.349-1 .077-2.078 0 0 .657-.208 2.14.805a7.5 7.5 0 0 1 1.946-.26c.657 0 1.328.092 1.946.26 1.483-1.013 2.14-.805 2.14-.805.426 1.078.155 1.883.078 2.078.502.546.799 1.247.799 2.104 0 3.013-1.818 3.675-3.558 3.87.284.247.528.714.528 1.454 0 1.052-.012 1.896-.012 2.156 0 .208.142.455.528.377a7.84 7.84 0 0 0 5.324-7.441c.013-4.338-3.48-7.844-7.773-7.844" clip-rule="evenodd"/>
+  </symbol>
+  <symbol id="social-icon" viewBox="0 0 20 20">
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M12.5 6.667a4.167 4.167 0 1 0-8.334 0 4.167 4.167 0 0 0 8.334 0"/>
+    <path fill="none" stroke="#aa3bff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35" d="M2.5 16.667a5.833 5.833 0 0 1 8.75-5.053m3.837.474.513 1.035c.07.144.257.282.414.309l.93.155c.596.1.736.536.307.965l-.723.73a.64.64 0 0 0-.152.531l.207.903c.164.715-.213.991-.84.618l-.872-.52a.63.63 0 0 0-.577 0l-.872.52c-.624.373-1.003.094-.84-.618l.207-.903a.64.64 0 0 0-.152-.532l-.723-.729c-.426-.43-.289-.864.306-.964l.93-.156a.64.64 0 0 0 .412-.31l.513-1.034c.28-.562.735-.562 1.012 0"/>
+  </symbol>
+  <symbol id="x-icon" viewBox="0 0 19 19">
+    <path fill="#08060d" fill-rule="evenodd" d="M1.893 1.98c.052.072 1.245 1.769 2.653 3.77l2.892 4.114c.183.261.333.48.333.486s-.068.089-.152.183l-.522.593-.765.867-3.597 4.087c-.375.426-.734.834-.798.905a1 1 0 0 0-.118.148c0 .01.236.017.664.017h.663l.729-.83c.4-.457.796-.906.879-.999a692 692 0 0 0 1.794-2.038c.034-.037.301-.34.594-.675l.551-.624.345-.392a7 7 0 0 1 .34-.374c.006 0 .93 1.306 2.052 2.903l2.084 2.965.045.063h2.275c1.87 0 2.273-.003 2.266-.021-.008-.02-1.098-1.572-3.894-5.547-2.013-2.862-2.28-3.246-2.273-3.266.008-.019.282-.332 2.085-2.38l2-2.274 1.567-1.782c.022-.028-.016-.03-.65-.03h-.674l-.3.342a871 871 0 0 1-1.782 2.025c-.067.075-.405.458-.75.852a100 100 0 0 1-.803.91c-.148.172-.299.344-.99 1.127-.304.343-.32.358-.345.327-.015-.019-.904-1.282-1.976-2.808L6.365 1.85H1.8zm1.782.91 8.078 11.294c.772 1.08 1.413 1.973 1.425 1.984.016.017.241.02 1.05.017l1.03-.004-2.694-3.766L7.796 5.75 5.722 2.852l-1.039-.004-1.039-.004z" clip-rule="evenodd"/>
+  </symbol>
+</svg>
+</file>
+
+<file path="README.md">
+# React + Vite
+
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+
+Currently, two official plugins are available:
+
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+
+## React Compiler
+
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+
+## Expanding the ESLint configuration
+
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+</file>
+
+<file path="src/App.css">
+.counter {
+  font-size: 16px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  color: var(--accent);
+  background: var(--accent-bg);
+  border: 2px solid transparent;
+  transition: border-color 0.3s;
+  margin-bottom: 24px;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+.hero {
+  position: relative;
+
+  .base,
+  .framework,
+  .vite {
+    inset-inline: 0;
+    margin: 0 auto;
+  }
+
+  .base {
+    width: 170px;
+    position: relative;
+    z-index: 0;
+  }
+
+  .framework,
+  .vite {
+    position: absolute;
+  }
+
+  .framework {
+    z-index: 1;
+    top: 34px;
+    height: 28px;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
+      scale(1.4);
+  }
+
+  .vite {
+    z-index: 0;
+    top: 107px;
+    height: 26px;
+    width: auto;
+    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
+      scale(0.8);
+  }
+}
+
+#center {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  place-content: center;
+  place-items: center;
+  flex-grow: 1;
+
+  @media (max-width: 1024px) {
+    padding: 32px 20px 24px;
+    gap: 18px;
+  }
+}
+
+#next-steps {
+  display: flex;
+  border-top: 1px solid var(--border);
+  text-align: left;
+
+  & > div {
+    flex: 1 1 0;
+    padding: 32px;
+    @media (max-width: 1024px) {
+      padding: 24px 20px;
+    }
+  }
+
+  .icon {
+    margin-bottom: 16px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (max-width: 1024px) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+#docs {
+  border-right: 1px solid var(--border);
+
+  @media (max-width: 1024px) {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+#next-steps ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  gap: 8px;
+  margin: 32px 0 0;
+
+  .logo {
+    height: 18px;
+  }
+
+  a {
+    color: var(--text-h);
+    font-size: 16px;
+    border-radius: 6px;
+    background: var(--social-bg);
+    display: flex;
+    padding: 6px 12px;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: box-shadow 0.3s;
+
+    &:hover {
+      box-shadow: var(--shadow);
+    }
+    .button-icon {
+      height: 18px;
+      width: 18px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    margin-top: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    li {
+      flex: 1 1 calc(50% - 8px);
+    }
+
+    a {
+      width: 100%;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+  }
+}
+
+#spacer {
+  height: 88px;
+  border-top: 1px solid var(--border);
+  @media (max-width: 1024px) {
+    height: 48px;
+  }
+}
+
+.ticks {
+  position: relative;
+  width: 100%;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -4.5px;
+    border: 5px solid transparent;
+  }
+
+  &::before {
+    left: 0;
+    border-left-color: var(--border);
+  }
+  &::after {
+    right: 0;
+    border-right-color: var(--border);
+  }
+}
+</file>
+
+<file path="src/App.jsx">
+import { useState } from 'react'
+import reactLogo from './assets/react.svg'
+import viteLogo from './assets/vite.svg'
+import heroImg from './assets/hero.png'
+import './App.css'
+
+function App() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <>
+      <section id="center">
+        <div className="hero">
+          <img src={heroImg} className="base" width="170" height="179" alt="" />
+          <img src={reactLogo} className="framework" alt="React logo" />
+          <img src={viteLogo} className="vite" alt="Vite logo" />
+        </div>
+        <div>
+          <h1>Get started</h1>
+          <p>
+            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+          </p>
+        </div>
+        <button
+          className="counter"
+          onClick={() => setCount((count) => count + 1)}
+        >
+          Count is {count}
+        </button>
+      </section>
+
+      <div className="ticks"></div>
+
+      <section id="next-steps">
+        <div id="docs">
+          <svg className="icon" role="presentation" aria-hidden="true">
+            <use href="/icons.svg#documentation-icon"></use>
+          </svg>
+          <h2>Documentation</h2>
+          <p>Your questions, answered</p>
+          <ul>
+            <li>
+              <a href="https://vite.dev/" target="_blank">
+                <img className="logo" src={viteLogo} alt="" />
+                Explore Vite
+              </a>
+            </li>
+            <li>
+              <a href="https://react.dev/" target="_blank">
+                <img className="button-icon" src={reactLogo} alt="" />
+                Learn more
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div id="social">
+          <svg className="icon" role="presentation" aria-hidden="true">
+            <use href="/icons.svg#social-icon"></use>
+          </svg>
+          <h2>Connect with us</h2>
+          <p>Join the Vite community</p>
+          <ul>
+            <li>
+              <a href="https://github.com/vitejs/vite" target="_blank">
+                <svg
+                  className="button-icon"
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  <use href="/icons.svg#github-icon"></use>
+                </svg>
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a href="https://chat.vite.dev/" target="_blank">
+                <svg
+                  className="button-icon"
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  <use href="/icons.svg#discord-icon"></use>
+                </svg>
+                Discord
+              </a>
+            </li>
+            <li>
+              <a href="https://x.com/vite_js" target="_blank">
+                <svg
+                  className="button-icon"
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  <use href="/icons.svg#x-icon"></use>
+                </svg>
+                X.com
+              </a>
+            </li>
+            <li>
+              <a href="https://bsky.app/profile/vite.dev" target="_blank">
+                <svg
+                  className="button-icon"
+                  role="presentation"
+                  aria-hidden="true"
+                >
+                  <use href="/icons.svg#bluesky-icon"></use>
+                </svg>
+                Bluesky
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <div className="ticks"></div>
+      <section id="spacer"></section>
+    </>
+  )
+}
+
+export default App
+</file>
+
+<file path="src/App.tsx">
+import { Routes, Route } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { AppLayout } from './layout/AppLayout';
+import { ProtectedRoute } from './features/auth/ProtectedRoute';
+import { Login } from './features/auth/Login';
+import { AdminPage } from './pages/admin/AdminPage';
+import ChatPage from './features/chat/chatpage';
+import ChatDashboard, { ChatSession } from './features/chat/chatdashboard';
+import FoundersPage from './page/admin/founder';
+import SubscriptionPage from './page/admin/subscriptionpage';
+import { useAuthStore } from './store/useAuthStore';
+import { chatService } from './services/chatService';
+import { ToastProvider, ToastViewport } from './component/common/Toast/Toast';
+
+export default function App() {
+  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      chatService.fetchThreads()
+        .then((data: any) => {
+          setChatSessions(data);
+        })
+        .catch(err => {
+          console.error("Error fetching threads:", err);
+          // If the backend is unreachable or returns 401, log out to prevent being stuck
+          useAuthStore.getState().logout();
+        });
+    } else {
+      setChatSessions([]);
+    }
+  }, [isAuthenticated]);
+
+  const handleNewChat = () => {
+    const newId = crypto.randomUUID();
+    const newSession: ChatSession = {
+      id: newId,
+      title: `Cuộc trò chuyện mới`,
+      lastMessage: 'Chưa có tin nhắn...',
+      timestamp: 'Vừa xong',
+    };
+
+    setChatSessions([newSession, ...chatSessions]);
+  };
+
+  return (
+    <ToastProvider swipeDirection="right">
+      <Routes>
+        <Route path="/login" element={<Login />} />
+
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout sessions={chatSessions} onNewChat={handleNewChat} />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/" element={<ChatDashboard sessions={chatSessions} onNewChat={handleNewChat} />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/subscription" element={<SubscriptionPage />} />
+          <Route path="/founders" element={<FoundersPage />} />
+        </Route>
+
+        <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminPage /></ProtectedRoute>} />
+        <Route path="*" element={<ProtectedRoute><ChatDashboard sessions={chatSessions} onNewChat={handleNewChat} /></ProtectedRoute>} />
+      </Routes>
+      <ToastViewport />
+    </ToastProvider>
+  );
+}
+</file>
+
+<file path="src/App.txt">
+FILE NÀY ĐỂ HƯỚNG DẪN SỬ DỤNG CÁC COMPONENT, 
+XÓA HẾT CODE TRONG FILE App.tsx (HOẶC COMMENT HOẶC PASTE RA 1 FILE KHÁC) 
+RỒI DÁN ĐOẠN CODE Ở DƯỚI VÀO ĐỂ TEST COMPONENT
+
+
+//BẮT ĐẦU CODE Ở ĐÂY
+import { Button } from "./component/common/Button/Button";
+import { Input } from "./component/common/Input/Input";
+import { Toggle, ToggleGroup, ToggleGroupItem } from "./component/common/Toggle/Toggle";
+import { Bold, Italic, Underline, Bookmark } from "lucide-react"; // Import thêm icon
+import { Sparkles, Trash2, Send, Plus } from "lucide-react";
+import { useState } from "react";
+import { Toast, ToastProvider, ToastViewport } from "./component/common/Toast/Toast";
+import { ProgressBar } from "./component/common/ProgressBar/ProgressBar";
+import { Modal } from "./component/common/Modal/Modal";
+
+export default function App() {
+  // Thêm dòng này để quản lý việc bật/tắt Toast
+  const [isToastOpen, setIsToastOpen] = useState(false);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  return (
+    <ToastProvider swipeDirection="right">
+      <div className="min-h-screen bg-slate-50 p-10 font-sans text-slate-900">
+        <div className="mx-auto max-w-4xl space-y-8">
+          
+          {/* Tiêu đề trang tài liệu */}
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">UI System Nội Bộ</h1>
+            <p className="mt-2 text-slate-500">Tài liệu hướng dẫn sử dụng Component cho Frontend Team.</p>
+          </div>
+
+          {/* 1. Hướng dẫn về Variant (Màu sắc/Ý nghĩa) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">1. Trạng thái nút (Variants)</h2>
+            <div className="flex flex-wrap gap-4">
+              {/* Dùng cho nút hành động chính: Gửi, Xác nhận */}
+              <Button variant="primary">Primary (Mặc định)</Button>
+              
+              {/* Dùng cho nút phụ: Hủy, Quay lại */}
+              <Button variant="secondary">Secondary</Button>
+              
+              {/* Dùng cho viền, ít nổi bật hơn */}
+              <Button variant="outline">Outline</Button>
+              
+              {/* Dùng khi xóa tài liệu, cảnh báo */}
+              <Button variant="danger">Danger</Button>
+            </div>
+          </section>
+
+          {/* 2. Hướng dẫn về Kích thước (Sizes) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">2. Kích thước (Sizes)</h2>
+            <div className="flex flex-wrap items-center gap-4">
+              <Button size="sm">Small (sm)</Button>
+              <Button size="default">Default (Mặc định)</Button>
+              <Button size="lg">Large (lg)</Button>
+            </div>
+          </section>
+
+          {/* 3. Hướng dẫn về Icon và Trạng thái chờ */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">3. Tính năng nâng cao (Icon & Loading)</h2>
+            <div className="flex flex-wrap items-center gap-4">
+              
+              {/* Khi chờ API từ mô hình RAG trả về */}
+              <Button isLoading>Đang tạo câu trả lời...</Button>
+              
+              {/* Nút có icon bên trái */}
+              <Button variant="primary">
+                <Sparkles className="h-4 w-4" /> Có Icon bên trái
+              </Button>
+              
+              {/* Nút có icon bên phải */}
+              <Button variant="outline">
+                Có Icon bên phải <Send className="h-4 w-4" />
+              </Button>
+              
+              {/* Nút chỉ chứa Icon (Dùng cho thanh công cụ) */}
+              <Button variant="secondary" size="icon" title="Thêm mới">
+                <Plus className="h-5 w-5" />
+              </Button>
+            </div>
+          </section>
+          {/* 4. Hướng dẫn về Input (Ô nhập liệu) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">4. Ô nhập liệu (Input)</h2>
+            <div className="grid max-w-sm grid-cols-1 gap-6">
+              
+              {/* Input thường - Dành cho tên, email */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Tiêu đề tài liệu</label>
+                <Input placeholder="Nhập tên tài liệu RAG..." />
+              </div>
+
+              {/* Input tìm kiếm - Có sẵn kính lúp */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Tìm kiếm nội dung</label>
+                <Input type="search" placeholder="Gõ từ khóa cần tìm..." />
+              </div>
+
+              {/* Input mật khẩu - Có sẵn con mắt ẩn hiện */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-slate-700">Mật khẩu API</label>
+                <Input type="password" placeholder="••••••••" />
+              </div>
+
+              {/* Input báo lỗi - Dùng khi bắt lỗi form */}
+              <div>
+                <label className="mb-1 block text-sm font-medium text-red-600">Đường dẫn tệp (Bắt buộc)</label>
+                <Input hasError placeholder="Ví dụ: C:/data.pdf" />
+                <p className="mt-1 text-xs text-red-500">Vui lòng không để trống trường này.</p>
+              </div>
+
+            </div>
+          </section>
+          {/* 5. Hướng dẫn về Toggle (Nút gạt/Chọn) */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">5. Nút Bật/Tắt (Toggle)</h2>
+            
+            <div className="flex flex-col gap-6">
+              
+              {/* Loại 1: Toggle Đơn (Giống nút Like/Lưu) */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">Toggle Đơn (Lưu tài liệu)</label>
+                <Toggle aria-label="Toggle bookmark">
+                  <Bookmark className="h-4 w-4" />
+                  Lưu lại
+                </Toggle>
+              </div>
+
+              {/* Loại 2: Toggle Group (Chọn 1 hoặc nhiều) */}
+              <div>
+                <label className="mb-2 block text-sm font-medium text-slate-700">Toggle Nhóm (Định dạng văn bản)</label>
+                {/* type="multiple" cho phép chọn nhiều cái cùng lúc. Đổi thành "single" nếu chỉ cho phép chọn 1 */}
+                <ToggleGroup type="multiple" aria-label="Text formatting">
+                  <ToggleGroupItem value="bold" aria-label="Toggle bold">
+                    <Bold className="h-4 w-4" />
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="italic" aria-label="Toggle italic">
+                    <Italic className="h-4 w-4" />
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="underline" aria-label="Toggle underline">
+                    <Underline className="h-4 w-4" />
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+
+            </div>
+          </section>
+          {/* 6. Hướng dẫn Toast */}
+          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold border-b pb-2">6. Thông báo (Toast)</h2>
+            <div className="flex flex-col gap-4">
+              <Button onClick={() => setIsToastOpen(true)}>
+                Bấm để giả lập tải file RAG thành công
+              </Button>
+
+              {/* Đây là cái Toast, nó bị ẩn đi, chỉ hiện khi isToastOpen = true */}
+              <Toast 
+                open={isToastOpen} 
+                onOpenChange={setIsToastOpen} 
+                variant="success"
+                title="Tải tài liệu thành công"
+                description="Hệ thống đã vector hóa xong 12 trang PDF của bạn."
+              />
+            </div>
+          </section>
+        </div>
+      </div>
+      {/* 7. Hướng dẫn về ProgressBar (Phiên bản Tremor) */}
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold border-b pb-2">7. Thanh tiến trình (ProgressBar)</h2>
+          
+          <div className="flex flex-col gap-6 max-w-md">
+            
+            {/* Loại 1: Mặc định kèm Label */}
+            <div className="space-y-1">
+              <span className="text-sm font-medium text-slate-700">Đang huấn luyện mô hình AI...</span>
+              <ProgressBar value={45} label="45%" variant="default" />
+            </div>
+
+            {/* Loại 2: Thành công */}
+            <div className="space-y-1">
+              <span className="text-sm font-medium text-emerald-700">Vector hóa tài liệu xong</span>
+              <ProgressBar value={100} label="Hoàn tất" variant="success" />
+            </div>
+
+            {/* Loại 3: Báo lỗi */}
+            <div className="space-y-1">
+              <span className="text-sm font-medium text-red-700">Lỗi khi đọc file PDF</span>
+              <ProgressBar value={30} label="Thất bại" variant="error" />
+            </div>
+
+            {/* Loại 4: Cảnh báo */}
+            <div className="space-y-1">
+              <span className="text-sm font-medium text-amber-700">Dung lượng ổ cứng sắp đầy</span>
+              <ProgressBar value={85} label="85%" variant="warning" />
+            </div>
+
+          </div>
+        </section>
+        
+        {/* 8. Hướng dẫn về Modal */}
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+          <h2 className="mb-4 text-lg font-semibold border-b pb-2">8. Hộp thoại (Modal)</h2>
+          
+          <div className="flex gap-4">
+            <Button variant="danger" onClick={() => setIsModalOpen(true)}>
+              Xóa dữ liệu RAG
+            </Button>
+            
+            {/* Component Modal */}
+            <Modal
+              isOpen={isModalOpen}
+              onClose={setIsModalOpen}
+              title="Xác nhận xóa dữ liệu"
+              description="Hành động này sẽ xóa vĩnh viễn toàn bộ vector của tài liệu khỏi database. Bạn có chắc chắn không?"
+              footer={
+                <>
+                  <Button variant="outline" onClick={() => setIsModalOpen(false)}>Hủy bỏ</Button>
+                  <Button variant="danger" onClick={() => {
+                    alert("Đã xóa!"); 
+                    setIsModalOpen(false);
+                  }}>
+                    Vâng, Xóa ngay
+                  </Button>
+                </>
+              }
+            >
+              {/* Đây là phần ruột (children). Mình có thể nhét cả Input vào đây */}
+              <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 border border-red-200">
+                Cảnh báo: Sẽ mất khoảng 5 phút để hệ thống dọn dẹp lại chỉ mục.
+              </div>
+            </Modal>
+          </div>
+        </section>
+      {/* Vùng chứa Toast (Bắt buộc phải có để Toast biết nó nên nổi lên ở đâu) */}
+      <ToastViewport />
+    </ToastProvider>
+    
+  );
+}
+//END
+</file>
+
+<file path="src/assets/.gitkeep">
+
+</file>
+
+<file path="src/assets/react.svg">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" class="iconify iconify--logos" width="35.93" height="32" preserveAspectRatio="xMidYMid meet" viewBox="0 0 256 228"><path fill="#00D8FF" d="M210.483 73.824a171.49 171.49 0 0 0-8.24-2.597c.465-1.9.893-3.777 1.273-5.621c6.238-30.281 2.16-54.676-11.769-62.708c-13.355-7.7-35.196.329-57.254 19.526a171.23 171.23 0 0 0-6.375 5.848a155.866 155.866 0 0 0-4.241-3.917C100.759 3.829 77.587-4.822 63.673 3.233C50.33 10.957 46.379 33.89 51.995 62.588a170.974 170.974 0 0 0 1.892 8.48c-3.28.932-6.445 1.924-9.474 2.98C17.309 83.498 0 98.307 0 113.668c0 15.865 18.582 31.778 46.812 41.427a145.52 145.52 0 0 0 6.921 2.165a167.467 167.467 0 0 0-2.01 9.138c-5.354 28.2-1.173 50.591 12.134 58.266c13.744 7.926 36.812-.22 59.273-19.855a145.567 145.567 0 0 0 5.342-4.923a168.064 168.064 0 0 0 6.92 6.314c21.758 18.722 43.246 26.282 56.54 18.586c13.731-7.949 18.194-32.003 12.4-61.268a145.016 145.016 0 0 0-1.535-6.842c1.62-.48 3.21-.974 4.76-1.488c29.348-9.723 48.443-25.443 48.443-41.52c0-15.417-17.868-30.326-45.517-39.844Zm-6.365 70.984c-1.4.463-2.836.91-4.3 1.345c-3.24-10.257-7.612-21.163-12.963-32.432c5.106-11 9.31-21.767 12.459-31.957c2.619.758 5.16 1.557 7.61 2.4c23.69 8.156 38.14 20.213 38.14 29.504c0 9.896-15.606 22.743-40.946 31.14Zm-10.514 20.834c2.562 12.94 2.927 24.64 1.23 33.787c-1.524 8.219-4.59 13.698-8.382 15.893c-8.067 4.67-25.32-1.4-43.927-17.412a156.726 156.726 0 0 1-6.437-5.87c7.214-7.889 14.423-17.06 21.459-27.246c12.376-1.098 24.068-2.894 34.671-5.345a134.17 134.17 0 0 1 1.386 6.193ZM87.276 214.515c-7.882 2.783-14.16 2.863-17.955.675c-8.075-4.657-11.432-22.636-6.853-46.752a156.923 156.923 0 0 1 1.869-8.499c10.486 2.32 22.093 3.988 34.498 4.994c7.084 9.967 14.501 19.128 21.976 27.15a134.668 134.668 0 0 1-4.877 4.492c-9.933 8.682-19.886 14.842-28.658 17.94ZM50.35 144.747c-12.483-4.267-22.792-9.812-29.858-15.863c-6.35-5.437-9.555-10.836-9.555-15.216c0-9.322 13.897-21.212 37.076-29.293c2.813-.98 5.757-1.905 8.812-2.773c3.204 10.42 7.406 21.315 12.477 32.332c-5.137 11.18-9.399 22.249-12.634 32.792a134.718 134.718 0 0 1-6.318-1.979Zm12.378-84.26c-4.811-24.587-1.616-43.134 6.425-47.789c8.564-4.958 27.502 2.111 47.463 19.835a144.318 144.318 0 0 1 3.841 3.545c-7.438 7.987-14.787 17.08-21.808 26.988c-12.04 1.116-23.565 2.908-34.161 5.309a160.342 160.342 0 0 1-1.76-7.887Zm110.427 27.268a347.8 347.8 0 0 0-7.785-12.803c8.168 1.033 15.994 2.404 23.343 4.08c-2.206 7.072-4.956 14.465-8.193 22.045a381.151 381.151 0 0 0-7.365-13.322Zm-45.032-43.861c5.044 5.465 10.096 11.566 15.065 18.186a322.04 322.04 0 0 0-30.257-.006c4.974-6.559 10.069-12.652 15.192-18.18ZM82.802 87.83a323.167 323.167 0 0 0-7.227 13.238c-3.184-7.553-5.909-14.98-8.134-22.152c7.304-1.634 15.093-2.97 23.209-3.984a321.524 321.524 0 0 0-7.848 12.897Zm8.081 65.352c-8.385-.936-16.291-2.203-23.593-3.793c2.26-7.3 5.045-14.885 8.298-22.6a321.187 321.187 0 0 0 7.257 13.246c2.594 4.48 5.28 8.868 8.038 13.147Zm37.542 31.03c-5.184-5.592-10.354-11.779-15.403-18.433c4.902.192 9.899.29 14.978.29c5.218 0 10.376-.117 15.453-.343c-4.985 6.774-10.018 12.97-15.028 18.486Zm52.198-57.817c3.422 7.8 6.306 15.345 8.596 22.52c-7.422 1.694-15.436 3.058-23.88 4.071a382.417 382.417 0 0 0 7.859-13.026a347.403 347.403 0 0 0 7.425-13.565Zm-16.898 8.101a358.557 358.557 0 0 1-12.281 19.815a329.4 329.4 0 0 1-23.444.823c-7.967 0-15.716-.248-23.178-.732a310.202 310.202 0 0 1-12.513-19.846h.001a307.41 307.41 0 0 1-10.923-20.627a310.278 310.278 0 0 1 10.89-20.637l-.001.001a307.318 307.318 0 0 1 12.413-19.761c7.613-.576 15.42-.876 23.31-.876H128c7.926 0 15.743.303 23.354.883a329.357 329.357 0 0 1 12.335 19.695a358.489 358.489 0 0 1 11.036 20.54a329.472 329.472 0 0 1-11 20.722Zm22.56-122.124c8.572 4.944 11.906 24.881 6.52 51.026c-.344 1.668-.73 3.367-1.15 5.09c-10.622-2.452-22.155-4.275-34.23-5.408c-7.034-10.017-14.323-19.124-21.64-27.008a160.789 160.789 0 0 1 5.888-5.4c18.9-16.447 36.564-22.941 44.612-18.3ZM128 90.808c12.625 0 22.86 10.235 22.86 22.86s-10.235 22.86-22.86 22.86s-22.86-10.235-22.86-22.86s10.235-22.86 22.86-22.86Z"></path></svg>
+</file>
+
+<file path="src/assets/vite.svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="47" fill="none" aria-labelledby="vite-logo-title" viewBox="0 0 77 47"><title id="vite-logo-title">Vite</title><style>.parenthesis{fill:#000}@media (prefers-color-scheme:dark){.parenthesis{fill:#fff}}</style><path fill="#9135ff" d="M40.151 45.71c-.663.844-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.493c-.92 0-1.457-1.04-.92-1.788l7.479-10.471c1.07-1.498 0-3.578-1.842-3.578H15.443c-.92 0-1.456-1.04-.92-1.788l9.696-13.576c.213-.297.556-.474.92-.474h28.894c.92 0 1.456 1.04.92 1.788l-7.48 10.472c-1.07 1.497 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.087.89 1.83L40.153 45.712z"/><mask id="a" width="48" height="47" x="14" y="0" maskUnits="userSpaceOnUse" style="mask-type:alpha"><path fill="#000" d="M40.047 45.71c-.663.843-2.02.374-2.02-.699V34.708a2.26 2.26 0 0 0-2.262-2.262H24.389c-.92 0-1.457-1.04-.92-1.788l7.479-10.472c1.07-1.497 0-3.578-1.842-3.578H15.34c-.92 0-1.456-1.04-.92-1.788l9.696-13.575c.213-.297.556-.474.92-.474H53.93c.92 0 1.456 1.04.92 1.788L47.37 13.03c-1.07 1.498 0 3.578 1.842 3.578h11.376c.944 0 1.474 1.088.89 1.831L40.049 45.712z"/></mask><g mask="url(#a)"><g filter="url(#b)"><ellipse cx="5.508" cy="14.704" fill="#eee6ff" rx="5.508" ry="14.704" transform="rotate(269.814 20.96 11.29)scale(-1 1)"/></g><g filter="url(#c)"><ellipse cx="10.399" cy="29.851" fill="#eee6ff" rx="10.399" ry="29.851" transform="rotate(89.814 -16.902 -8.275)scale(1 -1)"/></g><g filter="url(#d)"><ellipse cx="5.508" cy="30.487" fill="#8900ff" rx="5.508" ry="30.487" transform="rotate(89.814 -19.197 -7.127)scale(1 -1)"/></g><g filter="url(#e)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.928 4.177)scale(1 -1)"/></g><g filter="url(#f)"><ellipse cx="5.508" cy="30.599" fill="#8900ff" rx="5.508" ry="30.599" transform="rotate(89.814 -25.738 5.52)scale(1 -1)"/></g><g filter="url(#g)"><ellipse cx="14.072" cy="22.078" fill="#eee6ff" rx="14.072" ry="22.078" transform="rotate(93.35 31.245 55.578)scale(-1 1)"/></g><g filter="url(#h)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#i)"><ellipse cx="3.47" cy="21.501" fill="#8900ff" rx="3.47" ry="21.501" transform="rotate(89.009 35.419 55.202)scale(-1 1)"/></g><g filter="url(#j)"><ellipse cx="14.592" cy="9.743" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(39.51 14.592 9.743)"/></g><g filter="url(#k)"><ellipse cx="61.728" cy="-5.321" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 61.728 -5.32)"/></g><g filter="url(#l)"><ellipse cx="55.618" cy="7.104" fill="#00c2ff" rx="5.971" ry="9.665" transform="rotate(37.892 55.618 7.104)"/></g><g filter="url(#m)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#n)"><ellipse cx="12.326" cy="39.103" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 12.326 39.103)"/></g><g filter="url(#o)"><ellipse cx="49.857" cy="30.678" fill="#8900ff" rx="4.407" ry="29.108" transform="rotate(37.892 49.857 30.678)"/></g><g filter="url(#p)"><ellipse cx="52.623" cy="33.171" fill="#00c2ff" rx="5.971" ry="15.297" transform="rotate(37.892 52.623 33.17)"/></g></g><path d="M6.919 0c-9.198 13.166-9.252 33.575 0 46.789h6.215c-9.25-13.214-9.196-33.623 0-46.789zm62.424 0h-6.215c9.198 13.166 9.252 33.575 0 46.789h6.215c9.25-13.214 9.196-33.623 0-46.789" class="parenthesis"/><defs><filter id="b" width="60.045" height="41.654" x="-5.564" y="16.92" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="c" width="90.34" height="51.437" x="-40.407" y="-6.762" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="d" width="79.355" height="29.4" x="-35.435" y="2.801" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="e" width="79.579" height="29.4" x="-30.84" y="20.8" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="f" width="79.579" height="29.4" x="-29.307" y="21.949" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="g" width="74.749" height="58.852" x="29.961" y="-17.13" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="7.659"/></filter><filter id="h" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="i" width="61.377" height="25.362" x="37.754" y="3.055" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="j" width="56.045" height="63.649" x="-13.43" y="-22.082" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="k" width="54.814" height="64.646" x="34.321" y="-37.644" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="l" width="33.541" height="35.313" x="38.847" y="-10.552" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="m" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="n" width="54.814" height="64.646" x="-15.081" y="6.78" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="o" width="54.814" height="64.646" x="22.45" y="-1.645" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter><filter id="p" width="39.409" height="43.623" x="32.919" y="11.36" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="effect1_foregroundBlur_2002_17286" stdDeviation="4.596"/></filter></defs></svg>
+</file>
+
+<file path="src/component/common/.gitkeep">
+
+</file>
+
+<file path="src/component/common/Button/Button.tsx">
+import React from "react";
+import { Loader2 } from "lucide-react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "primary" | "secondary" | "outline" | "danger";
+  size?: "default" | "sm" | "lg" | "icon"; // <-- THÊM THUỘC TÍNH SIZE Ở ĐÂY
+  isLoading?: boolean;
+}
+
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = "primary", size = "default", isLoading = false, children, disabled, ...props }, ref) => {
+    
+    const baseStyles = "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
+    
+    const variants = {
+      primary: "bg-slate-900 text-white hover:bg-slate-800 shadow-sm focus-visible:ring-slate-900",
+      secondary: "bg-slate-100 text-slate-900 hover:bg-slate-200 focus-visible:ring-slate-500",
+      outline: "border border-slate-200 bg-white hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-500",
+      danger: "bg-red-500 text-white hover:bg-red-600 shadow-sm focus-visible:ring-red-500",
+    };
+
+    // QUY ĐỊNH KÍCH THƯỚC NÚT TẠI ĐÂY
+    const sizes = {
+      default: "h-10 px-4 py-2",        // Chiều cao 40px, đệm ngang 16px, dọc 8px
+      sm: "h-8 rounded-md px-3 text-xs", // Nút nhỏ bé, chữ bé
+      lg: "h-12 rounded-md px-8 text-base", // Nút to đùng, chữ to
+      icon: "h-10 w-10",                 // Nút hình vuông để chứa riêng Icon
+    };
+
+    return (
+      <button
+        ref={ref}
+        className={cn(baseStyles, variants[variant], sizes[size], className, isLoading && "cursor-wait")}
+        disabled={disabled || isLoading}
+        {...props}
+      >
+        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+        {children}
+      </button>
+    );
+  }
+);
+
+Button.displayName = "Button";
+</file>
+
+<file path="src/component/common/Input/Input.tsx">
+import React from "react"
+import { Eye, EyeOff, Search } from "lucide-react" // Đổi sang dùng Lucide Icon cho đồng bộ với Button
+import { tv, type VariantProps } from "tailwind-variants"
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+// 1. Hàm gộp class (chống lỗi import)
+function cx(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+// 2. Gộp các hiệu ứng của Tremor thẳng vào đây
+const focusInput = [
+  "focus:ring-2",
+  "focus:ring-blue-500",
+  "focus:border-blue-500",
+  "focus:outline-none",
+];
+
+const focusRing = [
+  "outline-none",
+  "focus-visible:ring-2",
+  "focus-visible:ring-blue-500",
+  "focus-visible:ring-offset-2",
+];
+
+const hasErrorInput = [
+  "ring-2",
+  "ring-red-200",
+  "border-red-500",
+  "focus:ring-red-500",
+  "focus:border-red-500",
+];
+
+// 3. Định nghĩa Style (Giữ nguyên của Tremor)
+const inputStyles = tv({
+  base: [
+    "relative block w-full appearance-none rounded-md border px-3 py-2 text-sm shadow-sm transition-all duration-200",
+    "border-gray-300 text-gray-900 bg-white placeholder-gray-400",
+    "disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed",
+    ...focusInput,
+    "[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
+  ],
+  variants: {
+    hasError: {
+      true: hasErrorInput,
+    },
+    enableStepper: {
+      false: "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+    },
+  },
+})
+
+export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement>, VariantProps<typeof inputStyles> {
+  inputClassName?: string
+}
+
+// 4. Component Chính
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ className, inputClassName, hasError, enableStepper = true, type, ...props }, forwardedRef) => {
+    const [typeState, setTypeState] = React.useState(type)
+
+    const isPassword = type === "password"
+    const isSearch = type === "search"
+
+    return (
+      <div className={cx("relative w-full", className)}>
+        <input
+          ref={forwardedRef}
+          type={isPassword ? typeState : type}
+          className={cx(
+            inputStyles({ hasError, enableStepper }),
+            {
+              "pl-10": isSearch,   // Dịch chữ sang phải nếu có icon kính lúp
+              "pr-10": isPassword, // Dịch chữ sang trái nếu có con mắt
+            },
+            inputClassName,
+          )}
+          {...props}
+        />
+        
+        {/* Kính lúp cho ô Search */}
+        {isSearch && (
+          <div className="pointer-events-none absolute bottom-0 left-3 flex h-full items-center justify-center text-gray-400">
+            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </div>
+        )}
+        
+        {/* Nút con mắt cho Password */}
+        {isPassword && (
+          <div className="absolute bottom-0 right-0 flex h-full items-center justify-center px-3">
+            <button
+              aria-label="Change password visibility"
+              className={cx("h-fit w-fit rounded-sm text-gray-400 hover:text-gray-600 transition-all", ...focusRing)}
+              type="button"
+              onClick={() => setTypeState(typeState === "password" ? "text" : "password")}
+            >
+              <span className="sr-only">{typeState === "password" ? "Show password" : "Hide password"}</span>
+              {typeState === "password" ? (
+                <Eye aria-hidden="true" className="h-4 w-4 shrink-0" />
+              ) : (
+                <EyeOff aria-hidden="true" className="h-4 w-4 shrink-0" />
+              )}
+            </button>
+          </div>
+        )}
+      </div>
+    )
+  },
+)
+
+Input.displayName = "Input"
+</file>
+
+<file path="src/component/common/Modal/Modal.tsx">
+import React from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export interface ModalProps {
+  isOpen: boolean; // Trạng thái đóng/mở
+  onClose: (open: boolean) => void; // Hàm gọi khi bấm tắt
+  title?: string; // Tiêu đề to
+  description?: string; // Đoạn mô tả nhỏ
+  children: React.ReactNode; // Nội dung chính (form, chữ, ảnh...) bên trong
+  footer?: React.ReactNode; // Khu vực để nút Xác nhận/Hủy ở dưới cùng
+}
+
+export const Modal = ({ isOpen, onClose, title, description, children, footer }: ModalProps) => {
+  return (
+    <DialogPrimitive.Root open={isOpen} onOpenChange={onClose}>
+      <DialogPrimitive.Portal>
+        {/* Lớp nền đen mờ (Backdrop) */}
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        
+        {/* Khung nội dung Modal nổi lên giữa màn hình */}
+        <DialogPrimitive.Content className="fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-slate-200 bg-white p-6 shadow-xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:rounded-xl">
+          
+          {/* Phần Header của Modal */}
+          {(title || description) && (
+            <div className="flex flex-col space-y-1.5 text-center sm:text-left">
+              {title && <DialogPrimitive.Title className="text-lg font-semibold leading-none tracking-tight text-slate-900">{title}</DialogPrimitive.Title>}
+              {description && <DialogPrimitive.Description className="text-sm text-slate-500">{description}</DialogPrimitive.Description>}
+            </div>
+          )}
+          
+          {/* Phần ruột (Bỏ gì vào cũng được) */}
+          <div className="py-2">
+            {children}
+          </div>
+
+          {/* Phần Footer (Chứa các nút bấm) */}
+          {footer && (
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end sm:space-x-2">
+              {footer}
+            </div>
+          )}
+          
+          {/* Nút X ở góc phải trên cùng */}
+          <DialogPrimitive.Close className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-white transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 disabled:pointer-events-none">
+            <X className="h-4 w-4 text-slate-500" />
+            <span className="sr-only">Close</span>
+          </DialogPrimitive.Close>
+          
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
+  );
+};
+</file>
+
+<file path="src/component/common/ProgressBar/ProgressBar.tsx">
+import React from "react"
+import { tv, type VariantProps } from "tailwind-variants"
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+// 1. Hàm gộp class nội bộ (Chống lỗi đỏ)
+function cx(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+// 2. Hệ thống màu sắc chuẩn hóa
+const progressBarVariants = tv({
+  slots: {
+    background: "",
+    bar: "",
+  },
+  variants: {
+    variant: {
+      default: {
+        background: "bg-slate-100",
+        bar: "bg-slate-900", // Tông màu chủ đạo của dự án
+      },
+      neutral: {
+        background: "bg-slate-200",
+        bar: "bg-slate-500",
+      },
+      warning: {
+        background: "bg-amber-100",
+        bar: "bg-amber-500",
+      },
+      error: {
+        background: "bg-red-100",
+        bar: "bg-red-500",
+      },
+      success: {
+        background: "bg-emerald-100",
+        bar: "bg-emerald-500",
+      },
+    },
+  },
+  defaultVariants: {
+    variant: "default",
+  },
+})
+
+export interface ProgressBarProps
+  extends React.HTMLProps<HTMLDivElement>,
+    VariantProps<typeof progressBarVariants> {
+  value?: number
+  max?: number
+  showAnimation?: boolean
+  label?: string
+}
+
+// 3. Component Chính
+export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
+  (
+    {
+      value = 0,
+      max = 100,
+      label,
+      showAnimation = true, // Đã bật mặc định cho mượt
+      variant,
+      className,
+      ...props
+    }: ProgressBarProps,
+    forwardedRef,
+  ) => {
+    // Đảm bảo thanh chạy không bao giờ lố quá 100% hoặc tụt dưới 0%
+    const safeValue = Math.min(max, Math.max(value, 0))
+    const { background, bar } = progressBarVariants({ variant })
+    
+    return (
+      <div
+        ref={forwardedRef}
+        className={cx("flex w-full items-center", className)}
+        role="progressbar"
+        aria-label="Progress bar"
+        aria-valuenow={value}
+        aria-valuemax={max}
+        {...props}
+      >
+        {/* Lớp nền xám */}
+        <div className={cx("relative flex h-2 w-full items-center rounded-full", background())}>
+          {/* Lớp màu chạy */}
+          <div
+            className={cx(
+              "h-full flex-col rounded-full",
+              bar(),
+              showAnimation && "transform-gpu transition-all duration-500 ease-in-out",
+            )}
+            style={{
+              width: max ? `${(safeValue / max) * 100}%` : `${safeValue}%`,
+            }}
+          />
+        </div>
+        
+        {/* Nhãn % (Nếu có) */}
+        {label ? (
+          <span className="ml-3 whitespace-nowrap text-sm font-medium leading-none text-slate-700">
+            {label}
+          </span>
+        ) : null}
+      </div>
+    )
+  },
+)
+
+ProgressBar.displayName = "ProgressBar"
+</file>
+
+<file path="src/component/common/Toast/Toast.tsx">
+import React from "react"
+import * as ToastPrimitives from "@radix-ui/react-toast"
+import {
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Info,
+  Loader2,
+} from "lucide-react"
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+// 1. Hàm gộp class nội bộ
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+const ToastProvider = ToastPrimitives.Provider
+ToastProvider.displayName = "ToastProvider"
+
+// 2. Nơi Toast sẽ xuất hiện (Thường là góc phải bên dưới hoặc trên cùng)
+const ToastViewport = React.forwardRef<
+  React.ElementRef<typeof ToastPrimitives.Viewport>,
+  React.ComponentPropsWithoutRef<typeof ToastPrimitives.Viewport>
+>(({ className, ...props }, forwardedRef) => (
+  <ToastPrimitives.Viewport
+    ref={forwardedRef}
+    className={cn(
+      "fixed bottom-0 right-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px] gap-2",
+      className,
+    )}
+    {...props}
+  />
+))
+ToastViewport.displayName = "ToastViewport"
+
+interface ActionProps {
+  label: string
+  altText: string
+  onClick: () => void | Promise<void>
+}
+
+export interface ToastProps extends React.ComponentPropsWithoutRef<typeof ToastPrimitives.Root> {
+  variant?: "info" | "success" | "warning" | "error" | "loading"
+  title?: string
+  description?: string
+  action?: ActionProps
+  disableDismiss?: boolean
+}
+
+// 3. Giao diện chính của cái Toast
+const Toast = React.forwardRef<React.ElementRef<typeof ToastPrimitives.Root>, ToastProps>(
+  ({ className, variant = "info", title, description, action, disableDismiss = false, ...props }, forwardedRef) => {
+    
+    let Icon: React.ReactNode
+    switch (variant) {
+      case "success":
+        Icon = <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
+        break
+      case "warning":
+        Icon = <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" aria-hidden="true" />
+        break
+      case "error":
+        Icon = <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-500" aria-hidden="true" />
+        break
+      case "loading":
+        Icon = <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-slate-500" aria-hidden="true" />
+        break
+      default:
+        Icon = <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-500" aria-hidden="true" />
+        break
+    }
+
+    return (
+      <ToastPrimitives.Root
+        ref={forwardedRef}
+        className={cn(
+          "group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border border-slate-200 bg-white p-4 pr-8 shadow-lg transition-all",
+          "data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none",
+          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-top-full data-[state=open]:sm:slide-in-from-bottom-full",
+          className,
+        )}
+        {...props}
+      >
+        <div className="flex w-full items-start gap-3">
+          {Icon}
+          <div className="flex flex-col gap-1">
+            {title && <ToastPrimitives.Title className="text-sm font-semibold text-slate-900">{title}</ToastPrimitives.Title>}
+            {description && <ToastPrimitives.Description className="text-sm text-slate-500">{description}</ToastPrimitives.Description>}
+          </div>
+        </div>
+
+        {/* Nút Action (ví dụ: Undo, Thử lại) */}
+        {action && (
+          <ToastPrimitives.Action altText={action.altText} asChild>
+            <button
+              onClick={(e) => { e.preventDefault(); action.onClick(); }}
+              className="inline-flex h-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-transparent px-3 text-sm font-medium transition-colors hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2"
+            >
+              {action.label}
+            </button>
+          </ToastPrimitives.Action>
+        )}
+
+        {/* Nút Tắt (Dấu X) */}
+        {!disableDismiss && (
+          <ToastPrimitives.Close className="absolute right-2 top-2 rounded-md p-1 text-slate-500 opacity-0 transition-opacity hover:text-slate-900 focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100">
+            <XCircle className="h-4 w-4" />
+          </ToastPrimitives.Close>
+        )}
+      </ToastPrimitives.Root>
+    )
+  },
+)
+Toast.displayName = "Toast"
+
+export { Toast, ToastProvider, ToastViewport }
+</file>
+
+<file path="src/component/common/Toggle/Toggle.tsx">
+"use client"
+
+import React from "react"
+import * as TogglePrimitive from "@radix-ui/react-toggle"
+import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group"
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+// 1. Hàm gộp class nội bộ
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+
+// 2. Định nghĩa Focus Ring (Hiệu ứng viền khi dùng bàn phím)
+const focusRing = "outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2";
+
+// 3. Style chung cho Toggle (Đã đổi sang màu Slate cho đồng bộ)
+const toggleStyles = [
+  "group inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium shadow-sm transition-all duration-200 ease-in-out",
+  "border-slate-200 bg-white text-slate-700",
+  "hover:bg-slate-50",
+  "disabled:pointer-events-none disabled:text-slate-400 disabled:opacity-50",
+  "data-[state=on]:bg-slate-100 data-[state=on]:text-slate-900 data-[state=on]:border-slate-300",
+  focusRing,
+]
+
+// 4. Component: Nút Toggle đơn (Bật/Tắt)
+const Toggle = React.forwardRef<
+  React.ElementRef<typeof TogglePrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof TogglePrimitive.Root>
+>(({ className, ...props }, ref) => (
+  <TogglePrimitive.Root
+    ref={ref}
+    className={cn(toggleStyles, className)}
+    {...props}
+  />
+))
+Toggle.displayName = TogglePrimitive.Root.displayName
+
+// 5. Component: Nhóm Toggle (Bọc bên ngoài)
+const ToggleGroup = React.forwardRef<
+  React.ElementRef<typeof ToggleGroupPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root>
+>(({ className, children, ...props }, ref) => (
+  <ToggleGroupPrimitive.Root
+    ref={ref}
+    className={cn("flex items-center gap-1 flex-nowrap", className)}
+    {...props}
+  >
+    {children}
+  </ToggleGroupPrimitive.Root>
+))
+ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName
+
+// 6. Component: Từng nút con trong Nhóm
+const ToggleGroupItem = React.forwardRef<
+  React.ElementRef<typeof ToggleGroupPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item>
+>(({ className, children, ...props }, ref) => (
+  <ToggleGroupPrimitive.Item
+    ref={ref}
+    className={cn(toggleStyles, className)}
+    {...props}
+  >
+    {children}
+  </ToggleGroupPrimitive.Item>
+))
+ToggleGroupItem.displayName = ToggleGroupPrimitive.Item.displayName
+
+export { Toggle, ToggleGroup, ToggleGroupItem }
+</file>
+
+<file path="src/features/admin/.gitkeep">
+
+</file>
+
+<file path="src/features/admin/component/DocumentList.tsx">
+import { useState } from "react";
+import { useDocuments } from "../../../hooks/useDocuments";
+import { useDeleteDocument } from "../../../hooks/useDocumentMutations";
+import { Button } from "../../../component/common/Button/Button";
+import { Modal } from "../../../component/common/Modal/Modal";
+import { Toast } from "../../../component/common/Toast/Toast";
+import { Trash2, FileText, Clock } from "lucide-react";
+import { RAGDocument } from "../../../types"; 
+
+export function DocumentList() {
+  const { data: documents, isLoading, isError } = useDocuments();
+  const { mutate: deleteDoc, isPending: isDeleting } = useDeleteDocument();
+
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [docToDelete, setDocToDelete] = useState<string | null>(null);
+  const [isToastOpen, setIsToastOpen] = useState(false);
+
+  const handleOpenModal = (id: string) => {
+    setDocToDelete(id);
+    setIsModalOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!docToDelete) return;
+    deleteDoc(docToDelete, {
+      onSuccess: () => {
+        setIsModalOpen(false);
+        setIsToastOpen(true);
+        setDocToDelete(null);
+      },
+      onError: (err) => {
+        alert("Có lỗi xảy ra: " + err.message);
+        setIsModalOpen(false);
+      }
+    });
+  };
+
+  if (isLoading) return (
+    <div className="flex items-center gap-2 text-zinc-500">
+      <Clock className="h-4 w-4 animate-spin" /> Đang tải danh sách tài liệu...
+    </div>
+  );
+  if (isError) return <p className="text-red-500">Lỗi mất kết nối với Backend!</p>;
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-white/10 bg-zinc-900/30 p-4">
+        <h2 className="mb-4 text-lg font-semibold text-white flex items-center gap-2">
+          <FileText className="h-5 w-5 text-zinc-400" />
+          Tài liệu đã vector hóa
+        </h2>
+        <ul className="divide-y divide-white/5">
+          {documents?.map((doc: RAGDocument) => (
+            <li key={doc.id} className="flex items-center justify-between py-3 hover:bg-white/5 rounded-lg px-2 -mx-2 transition-colors">
+              <div>
+                <p className="font-medium text-white">{doc.name}</p>
+                <p className="text-sm text-zinc-500">Kích thước: {doc.size} - Trạng thái: {doc.status}</p>
+              </div>
+              
+              <Button 
+                variant="danger" 
+                size="sm" 
+                onClick={() => handleOpenModal(doc.id)}
+              >
+                <Trash2 className="mr-2 h-4 w-4" /> Xóa
+              </Button>
+            </li>
+          ))}
+        </ul>
+        {documents?.length === 0 && (
+          <div className="text-center py-8 text-zinc-500">
+            Chưa có tài liệu nào. Hãy tải lên tài liệu đầu tiên!
+          </div>
+        )}
+      </div>
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={setIsModalOpen}
+        title="Xác nhận xóa tài liệu"
+        description="Tài liệu sẽ bị xóa khỏi VectorDB (Qdrant) và Object Storage (MinIO)."
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setIsModalOpen(false)}>Hủy</Button>
+            <Button variant="danger" isLoading={isDeleting} onClick={handleConfirmDelete}>
+              {isDeleting ? "Đang xóa..." : "Xóa vĩnh viễn"}
+            </Button>
+          </>
+        }
+      >
+        <div className="rounded-md bg-red-900/20 p-3 text-sm text-red-400 border border-red-800/30">
+          Cảnh báo: Hành động này không thể hoàn tác. Sẽ mất một chút thời gian để hệ thống đồng bộ lại Qdrant.
+        </div>
+      </Modal>
+
+      <Toast 
+        open={isToastOpen} 
+        onOpenChange={setIsToastOpen} 
+        variant="success"
+        title="Xóa thành công"
+        description="Đã gỡ bỏ tài liệu khỏi hệ thống RAG."
+      />
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/admin/component/UploadZone.tsx">
+import { useState, useRef } from "react";
+import { useUploadDocument } from "../../../hooks/useDocumentMutations";
+import { Button } from "../../../component/common/Button/Button";
+import { ProgressBar } from "../../../component/common/ProgressBar/ProgressBar";
+import { Toast } from "../../../component/common/Toast/Toast";
+import { UploadCloud, FileUp, FileType } from "lucide-react";
+
+export function UploadZone() {
+  // 1. KẾT NỐI VŨ KHÍ DATA
+  const { mutateAsync: uploadDocAsync, isPending: isUploading } = useUploadDocument();
+
+  // 2. TRẠNG THÁI GIAO DIỆN
+  const [isToastOpen, setIsToastOpen] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // 3. LOGIC XỬ LÝ
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
+
+    const totalSize = files.reduce((acc, f) => acc + f.size, 0);
+    const THRESHOLD = 10 * 1024 * 1024; // 10MB
+
+    try {
+      if (totalSize > THRESHOLD) {
+        // Upload tuần tự (Sequential)
+        for (const file of files) {
+          await uploadDocAsync(file);
+        }
+      } else {
+        // Upload song song (Parallel)
+        await Promise.all(files.map(file => uploadDocAsync(file)));
+      }
+
+      setIsToastOpen(true); 
+      if (fileInputRef.current) fileInputRef.current.value = ''; 
+    } catch (err: any) {
+      alert("Lỗi tải file: " + err.message);
+    }
+  };
+
+  return (
+    <div className="rounded-xl border-2 border-dashed border-white/10 bg-zinc-900/30 p-8 text-center transition-colors hover:border-white/20">
+      
+      {!isUploading ? (
+        <div className="flex flex-col items-center gap-3">
+          <div className="rounded-full bg-blue-500/10 p-3 text-blue-400">
+            <UploadCloud className="h-6 w-6" />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-white">Nhấn để tải lên Tài liệu (PDF)</p>
+            <p className="mt-1 text-xs text-zinc-500">Hỗ trợ PDF, DOCX tối đa 50MB</p>
+          </div>
+          
+          <Button onClick={() => fileInputRef.current?.click()} size="sm">
+            <FileUp className="mr-2 h-4 w-4" />
+            Chọn file từ máy tính
+          </Button>
+
+          <input 
+            type="file" 
+            className="hidden" 
+            ref={fileInputRef} 
+            onChange={handleFileChange}
+            accept=".pdf,.docx,.txt"
+            multiple
+          />
+        </div>
+      ) : (
+        <div className="mx-auto max-w-sm space-y-3">
+          <div className="flex justify-between text-sm font-medium">
+            <span className="text-white">Đang đẩy file lên hệ thống ngầm...</span>
+            <span className="text-blue-400">Đang xử lý</span>
+          </div>
+          <ProgressBar value={75} variant="default" />
+          <p className="text-xs text-zinc-500">Vui lòng không đóng trình duyệt lúc này.</p>
+        </div>
+      )}
+
+      <Toast 
+        open={isToastOpen} 
+        onOpenChange={setIsToastOpen} 
+        variant="success"
+        title="Tải lên hoàn tất"
+        description="Tài liệu đã được đưa vào hàng đợi để bóc tách Vector."
+      />
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/admin/knowledge-base/components/configpanel.tsx">
+import React from 'react';
+// Import kiểu dữ liệu RAGConfig từ file types.ts của bạn
+import { RAGConfig } from '../../types';
+
+// 1. ĐỊNH NGHĨA KIỂU DỮ LIỆU CHUẨN XÁC (Đây là chỗ fix lỗi ban nãy)
+// Chúng ta bắt buộc phải khai báo rõ ràng Component này nhận vào những gì
+interface ConfigPanelProps {
+  config: RAGConfig; // Nhận cục state config từ trang cha
+  onToggle: (key: keyof RAGConfig) => void; // Nhận cái hàm đổi state từ trang cha
+}
+
+// 2. KHAI BÁO COMPONENT VÀ GẮN KIỂU DỮ LIỆU VÀO
+export default function ConfigPanel({ config, onToggle }: ConfigPanelProps) {
+  return (
+    <div className="flex flex-col h-full">
+      {/* Tiêu đề của bảng */}
+      <h3 className="font-semibold mb-6 text-white text-lg border-b border-gray-800 pb-2">
+        Cấu hình xử lý AI
+      </h3>
+      
+      <div className="space-y-5">
+        
+        {/* Hàng 1: Trích xuất Bảng biểu */}
+        <div 
+          className="flex items-center justify-between cursor-pointer group" 
+          onClick={() => onToggle('extractTable')}
+        >
+          <span className="text-gray-300 text-sm group-hover:text-white transition-colors">
+            Trích xuất Bảng biểu
+          </span>
+          {/* Nút Toggle tự chế */}
+          <div className={`w-11 h-6 rounded-full transition-colors relative ${config.extractTable ? 'bg-blue-600' : 'bg-gray-600'}`}>
+            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform transform duration-200 ${config.extractTable ? 'translate-x-6' : 'translate-x-1'}`} />
+          </div>
+        </div>
+
+        {/* Hàng 2: Nhận diện Hình ảnh */}
+        <div 
+          className="flex items-center justify-between cursor-pointer group" 
+          onClick={() => onToggle('extractImages')}
+        >
+          <span className="text-gray-300 text-sm group-hover:text-white transition-colors">
+            Nhận diện Hình ảnh
+          </span>
+          <div className={`w-11 h-6 rounded-full transition-colors relative ${config.extractImages ? 'bg-blue-600' : 'bg-gray-600'}`}>
+            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform transform duration-200 ${config.extractImages ? 'translate-x-6' : 'translate-x-1'}`} />
+          </div>
+        </div>
+
+        {/* Hàng 3: Phân tích Công thức */}
+        <div 
+          className="flex items-center justify-between cursor-pointer group" 
+          onClick={() => onToggle('parseFormula')}
+        >
+          <span className="text-gray-300 text-sm group-hover:text-white transition-colors">
+            Phân tích Công thức
+          </span>
+          <div className={`w-11 h-6 rounded-full transition-colors relative ${config.parseFormula ? 'bg-blue-600' : 'bg-gray-600'}`}>
+            <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-transform transform duration-200 ${config.parseFormula ? 'translate-x-6' : 'translate-x-1'}`} />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/admin/knowledge-base/components/documenttable.tsx">
+import React from 'react';
+import { Document } from '../../types';
+import { FileText, CheckCircle, Clock, Loader2, Trash2, AlertCircle } from 'lucide-react';
+
+// Xác định rõ định dạng document mà ta truyền vào
+interface DocumentTableProps {
+  documents: Document[];
+  onDelete: (id: string) => void
+}
+
+export default function DocumentTable({ documents, onDelete }: DocumentTableProps) {
+  const getStatusDisplay = (status: Document['status']) => {
+    switch (status) {
+      case 'completed': return <span className="flex items-center gap-1.5 text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><CheckCircle className="w-3.5 h-3.5" /> Hoàn thành</span>;
+      case 'processing': return <span className="flex items-center gap-1.5 text-blue-400 bg-blue-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Đang xử lý</span>;
+      case 'failed': return <span className="flex items-center gap-1.5 text-red-400 bg-red-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><AlertCircle className="w-3.5 h-3.5" /> Lỗi</span>;
+      default: return <span className="flex items-center gap-1.5 text-gray-400 bg-gray-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><Clock className="w-3.5 h-3.5" /> Đang chờ</span>;
+    }
+  };
+
+  const formatSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  return (
+    <div className="flex flex-col h-full">
+      <h3 className="font-semibold mb-4 text-white text-lg border-b border-gray-800 pb-2">
+        Tài liệu đã tải lên ({documents.length})
+      </h3>
+      
+      {documents.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-12 text-gray-500">
+          <FileText className="w-12 h-12 mb-3 opacity-20" />
+          <p>Chưa có tài liệu nào trong hệ thống.</p>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm text-gray-400">
+            <thead className="text-xs uppercase bg-[#1a1a1a] text-gray-400">
+              <tr>
+                <th className="px-4 py-3 rounded-tl-lg">Tên tài liệu</th>
+                <th className="px-4 py-3">Kích thước</th>
+                <th className="px-4 py-3">Ngày tải lên</th>
+                <th className="px-4 py-3">Trạng thái</th>
+                {/* Thêm tiêu đề cột thao tác */}
+                <th className="px-4 py-3 rounded-tr-lg text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {documents.map((doc) => (
+                <tr key={doc.id} className="border-b border-gray-800 hover:bg-[#151515] transition-colors">
+                  <td className="px-4 py-3 font-medium text-gray-200 flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-gray-500" />
+                    {doc.name}
+                  </td>
+                  <td className="px-4 py-3">{formatSize(doc.size)}</td>
+                  <td className="px-4 py-3">{doc.uploadDate}</td>
+                  <td className="px-4 py-3">{getStatusDisplay(doc.status)}</td>
+                  
+                  {/* Nút Xóa */}
+                  <td className="px-4 py-3 text-right">
+                    {/* Chỉ hiện nút xóa khi file KHÔNG PHẢI đang xử lý */}
+                    {doc.status !== 'processing' && (
+                      <button 
+                        onClick={() => onDelete(doc.id)}
+                        className="p-1.5 text-gray-500 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-all"
+                        title="Xóa tài liệu"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/admin/knowledge-base/components/pipelinetracker.tsx">
+import React from 'react';
+import { FileSearch, Database, Scissors, Cpu, CheckCircle } from 'lucide-react';
+
+interface PipelineTrackerProps {
+  fileName: string;
+  progress: number; // Từ 0 đến 100
+}
+
+export default function PipelineTracker({ fileName, progress }: PipelineTrackerProps) {
+  // Định nghĩa 4 bước của hệ thống RAG
+  const steps = [
+    { id: 1, name: 'Phân tách PDF', icon: FileSearch, threshold: 25 },
+    { id: 2, name: 'Trích xuất', icon: Database, threshold: 50 },
+    { id: 3, name: 'Cắt Chunking', icon: Scissors, threshold: 75 },
+    { id: 4, name: 'Nhúng Vector', icon: Cpu, threshold: 100 },
+  ];
+
+  return (
+    <div className="flex flex-col h-full bg-blue-900/10 border border-blue-900/50 rounded-xl p-6 relative overflow-hidden">
+      {/* Hiệu ứng nền sáng nhấp nháy nhẹ */}
+      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50 animate-pulse"></div>
+
+      <div className="flex justify-between items-center mb-6">
+        <div>
+          <h3 className="font-semibold text-blue-400 text-lg">Đang xử lý tài liệu bằng AI</h3>
+          <p className="text-gray-400 text-sm mt-1">Đang đọc: <span className="text-white">{fileName}</span></p>
+        </div>
+        <span className="text-2xl font-bold text-blue-400">{progress}%</span>
+      </div>
+
+      {/* Thanh Progress Bar */}
+      <div className="w-full bg-gray-800 rounded-full h-2.5 mb-8 overflow-hidden">
+        <div 
+          className="bg-blue-500 h-2.5 rounded-full transition-all duration-500 ease-out shadow-[0_0_10px_#3b82f6]" 
+          style={{ width: `${progress}%` }}
+        ></div>
+      </div>
+      {/* Các bước (Stepper) */}
+        
+      <div className="grid grid-cols-4 gap-4">
+
+        {steps.map((step) => {
+          const Icon = step.icon;
+          const isCompleted = progress >= step.threshold;
+          const isCurrent = progress >= (step.threshold - 25) && progress < step.threshold;
+
+          return (
+            <div key={step.id} className="flex flex-col items-center text-center">
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-colors duration-300
+                ${isCompleted ? 'bg-emerald-500/20 text-emerald-400' : 
+                  isCurrent ? 'bg-blue-500/20 text-blue-400 ring-2 ring-blue-500/50 animate-pulse' : 
+                  'bg-gray-800 text-gray-500'}
+              `}>
+                {isCompleted ? <CheckCircle className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
+              </div>
+              <span className={`text-xs font-medium ${isCompleted || isCurrent ? 'text-gray-200' : 'text-gray-600'}`}>
+                {step.name}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/admin/knowledge-base/components/uploadzone.tsx">
+import React, { useCallback } from 'react';
+import { useDropzone } from 'react-dropzone';
+import { UploadCloud, FileType } from 'lucide-react';
+
+// Khai báo cổng giao tiếp
+interface UploadZoneProps {
+  onFilesAdded: (files: File[]) => void;
+}
+
+// Xử lý logic kéo thả 
+export default function UploadZone({ onFilesAdded }: UploadZoneProps) {
+  // Hàm này sẽ chạy khi người dùng thả file vào, nếu file hợp lệ thì pass. Còn callback là để ghi nhớ hàm,chỉ tạo lại khi onFilesAdded bị thay đổi
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    if (acceptedFiles.length > 0) {
+      onFilesAdded(acceptedFiles);
+    }
+  }, [onFilesAdded]);
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'application/pdf': ['.pdf'],
+    },
+  });
+
+  return (
+    <div className="flex flex-col h-full">
+      <h3 className="font-semibold mb-6 text-white text-lg border-b border-gray-800 pb-2">
+        Tải lên Tài liệu
+      </h3>
+      
+      {/* Khu vực nét đứt kéo thả */}
+      <div 
+        {...getRootProps()} 
+        //Hiệu ứng khi người dùng kéo thả file vào
+        className={`flex-1 flex flex-col items-center justify-center border-2 border-dashed rounded-xl p-10 cursor-pointer transition-colors
+          ${isDragActive ? 'border-blue-500 bg-blue-500/10' : 'border-gray-700 bg-[#151515] hover:border-gray-500 hover:bg-[#1a1a1a]'}
+        `}
+      >
+        <input {...getInputProps()} />
+        
+        <div className="p-4 bg-gray-800/50 rounded-full mb-4">
+          <UploadCloud className={`w-10 h-10 ${isDragActive ? 'text-blue-400' : 'text-gray-400'}`} />
+        </div>
+        
+        <h4 className="text-white font-medium text-lg mb-2">
+          {isDragActive ? 'Thả file vào đây...' : 'Kéo thả file PDF vào đây'}
+        </h4>
+        <p className="text-gray-500 text-sm text-center max-w-sm mb-6">
+            Chỉ hỗ trợ PDF. Hệ thống sẽ tự động phân tách và nhúng dữ liệu vào Knowledge Base.
+        </p>
+        
+        <button className="px-6 py-2 bg-white text-black font-medium rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 text-sm">
+          <FileType className="w-4 h-4" />
+          Chọn tệp từ máy tính
+        </button>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/admin/progressBar.jsx">
+
+</file>
+
+<file path="src/features/admin/types.ts">
+export interface RAGConfig {
+  extractTable: boolean;
+  extractImages: boolean;
+  parseFormula: boolean;
+}
+
+export type DocumentStatus = 'pending' | 'processing' | 'completed' | 'failed';
+
+export interface Document {
+  id: string;
+  name: string;
+  size: number;
+  uploadDate: string;
+  status: DocumentStatus;
+  progress?: number; 
+}
+</file>
+
+<file path="src/features/admin/uploadzone.jsx">
+
+</file>
+
+<file path="src/features/auth/.gitkeep">
+
+</file>
+
+<file path="src/features/auth/Login.tsx">
+// src/features/auth/Login.tsx
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../store/useAuthStore";
+import { authService } from "../../services/authService";
+import { Button } from "../../component/common/Button/Button";
+import { Input } from "../../component/common/Input/Input";
+
+export function Login() {
+  // 1. Trạng thái giao diện
+  const [email, setEmail] = useState("admin@example.com"); // Điền sẵn để test với account admin mặc định
+  const [password, setPassword] = useState("admin123");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  // 2. Kéo vũ khí từ Zustand và React Router ra
+  const login = useAuthStore((state) => state.login);
+  const navigate = useNavigate();
+
+  // 3. Xử lý khi bấm nút Đăng nhập
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault(); // Chặn hành vi tải lại trang của Form
+    setIsLoading(true);
+    setError("");
+    
+    try {
+      const data = await authService.login({ email, password });
+      login(data.token, data.user);
+      navigate('/admin');
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-100">
+      <form onSubmit={handleLogin} className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-lg">
+        <h2 className="mb-6 text-center text-2xl font-bold text-slate-800">Hệ Thống RAG</h2>
+        
+        {error && <p className="mb-4 text-center text-sm font-medium text-red-500">{error}</p>}
+        
+        <div className="space-y-4">
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Email quản trị</label>
+            <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Mật khẩu</label>
+            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          </div>
+          <Button type="submit" variant="primary" className="w-full" isLoading={isLoading}>
+            Đăng nhập
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/auth/ProtectedRoute.tsx">
+// src/features/auth/ProtectedRoute.tsx
+import { Navigate } from 'react-router-dom';
+import { useAuthStore } from '../../store/useAuthStore';
+import type { User } from '../../store/useAuthStore';
+
+interface ProtectedRouteProps {
+  children: React.ReactNode;
+  allowedRoles?: User['role'][];
+}
+
+export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const user = useAuthStore((state) => state.user);
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace={true} />;
+  }
+
+  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/" replace={true} />;
+  }
+
+  return <>{children}</>;
+}
+</file>
+
+<file path="src/features/chat/.gitkeep">
+
+</file>
+
+<file path="src/features/chat/chatdashboard.tsx">
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
+import { PlusCircle, MessageSquare, Clock, ChevronRight } from "lucide-react";
+
+// Định nghĩa kiểu dữ liệu cho một mục trong lịch sử
+export interface ChatSession {
+  id: string;
+  title: string;
+  lastMessage: string;
+  timestamp: string;
+}
+
+interface ChatDashboardProps {
+  sessions: ChatSession[];
+  onNewChat: () => void;
+}
+
+export default function ChatDashboard({ sessions, onNewChat }: ChatDashboardProps) {
+  const navigate = useNavigate();
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8 py-10">
+      {/* Header & Action */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-white font-mono">AI ASSISTANT</h1>
+          <p className="text-gray-400 mt-2">Tiếp tục cuộc hội thoại hoặc bắt đầu ý tưởng mới.</p>
+        </div>
+        <button 
+          onClick={onNewChat}
+          className="flex items-center gap-2 bg-white text-black hover:bg-gray-200 px-6 py-3 rounded-full font-bold transition-all shadow-lg"
+        >
+          <PlusCircle className="h-5 w-5" />
+          NÊU Ý TƯỞNG MỚI
+        </button>
+      </div>
+
+{/* Danh sách lịch sử */}
+      <div className="flex flex-col gap-3">
+        <h2 className="text-xs font-bold text-zinc-500 uppercase tracking-[0.2em] flex items-center gap-2 mb-2 shrink-0">
+          <Clock className="h-4 w-4" /> Lịch sử gần đây
+        </h2>
+        
+        {/* KHỐI NÀY ĐÃ ĐƯỢC THÊM GIỚI HẠN CHIỀU CAO VÀ THANH CUỘN */}
+        <div className="flex flex-col gap-3 max-h-[55vh] overflow-y-auto pr-2 scrollbar-custom">
+          {sessions.length === 0 ? (
+            <div className="p-10 border border-dashed border-zinc-800 rounded-2xl text-center text-zinc-500">
+              Chưa có cuộc hội thoại nào. Hãy bắt đầu ngay!
+            </div>
+          ) : (
+            sessions.map((chat) => (
+              <div 
+                key={chat.id}
+                onClick={() => navigate(`/chat?id=${chat.id}`)}
+                className="group flex items-center justify-between p-4 bg-zinc-900/30 border border-white/5 rounded-2xl cursor-pointer hover:bg-zinc-800/50 transition-all border-l-4 border-l-transparent hover:border-l-white shrink-0"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="p-3 bg-zinc-800 rounded-xl text-zinc-400 group-hover:text-white transition-colors">
+                    <MessageSquare className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-white group-hover:text-blue-400 transition-colors">{chat.title}</h3>
+                    <p className="text-sm text-zinc-500 truncate max-w-[400px]">{chat.lastMessage}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-xs text-zinc-600 font-medium">{chat.timestamp}</span>
+                  <ChevronRight className="h-5 w-5 text-zinc-700 group-hover:text-white" />
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <style>{`
+        .scrollbar-custom::-webkit-scrollbar { width: 6px; }
+        .scrollbar-custom::-webkit-scrollbar-track { background: transparent; }
+        .scrollbar-custom::-webkit-scrollbar-thumb { background: transparent; border-radius: 10px; }
+        .scrollbar-custom:hover::-webkit-scrollbar-thumb { background: #27272a; }
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+      `}</style>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/chat/chatpage.tsx">
+import React from 'react';
+import ChatWindow from './chatwindow';
+
+export default function ChatPage() {
+  return (
+    // Bạn có thể tùy chỉnh chiều cao/rộng ở đây cho phù hợp với AppLayout của bạn
+    // h-[calc(100vh-4rem)] dùng để trừ đi chiều cao của thanh Navbar/Header nếu có
+    <div className="w-full h-screen bg-neutral-950 flex flex-col items-center justify-center pt-6 pb-6">
+      <div className="w-full max-w-4xl h-full">
+        <ChatWindow />
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/features/chat/chatwindow.tsx">
+import React, { useState, useRef, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
+import { 
+  ArrowLeft, 
+  Database, 
+  FileText, 
+  Globe, 
+  CheckCircle2, 
+  CircleDashed, 
+  Plus, 
+  File, 
+  X 
+} from 'lucide-react';
+import { chatService } from '../../services/chatService';
+
+export type Role = 'user' | 'assistant';
+
+export interface Message {
+  id: string;
+  role: Role;
+  content: string;
+  timestamp: number;
+  hasTools?: boolean;
+  isMarkdown?: boolean;
+}
+
+interface AttachedFile {
+  id: string;
+  name: string;
+  type: string;
+}
+
+export default function ChatWindow() {
+  const navigate = useNavigate();
+  
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [inputValue, setInputValue] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [streamingContent, setStreamingContent] = useState('');
+  const [streamingMessageId, setStreamingMessageId] = useState<string>('');
+  
+  const location = useLocation();
+  const sessionId = new URLSearchParams(location.search).get('id') || 'default';
+ 
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isLoading, streamingContent]);
+
+  useEffect(() => {
+    async function loadHistory() {
+      try {
+        const history = await chatService.fetchChatHistory(sessionId);
+        const mappedHistory: Message[] = history.map((item) => ({
+          id: item.id,
+          role: item.role,
+          content: item.content,
+          timestamp: new Date(item.createdAt).getTime() || Date.now(),
+          isMarkdown: item.isMarkdown ?? true,
+        }));
+        setMessages(mappedHistory);
+      } catch (err) {
+        console.error('Không thể tải lịch sử chat:', err);
+      }
+    }
+
+    loadHistory();
+  }, [sessionId]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim() || isLoading) return;
+
+    const newUserMsg: Message = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content: inputValue.trim(),
+      timestamp: Date.now(),
+    };
+
+    setMessages((prev) => [...prev, newUserMsg]);
+    setInputValue('');
+    setIsLoading(true);
+    setStreamingContent('');
+    
+    const assistantMsgId = crypto.randomUUID();
+    setStreamingMessageId(assistantMsgId);
+
+    try {
+      await chatService.streamChatMessage(
+        sessionId,
+        newUserMsg.content,
+        (token) => {
+          setStreamingContent((prev) => prev + token);
+        },
+        (fullMessage) => {
+          const assistantMsg: Message = {
+            id: assistantMsgId,
+            role: 'assistant',
+            content: fullMessage,
+            timestamp: Date.now(),
+            isMarkdown: true,
+          };
+          setMessages((prev) => [...prev, assistantMsg]);
+          setStreamingContent('');
+          setStreamingMessageId('');
+          setIsLoading(false);
+        },
+        (error) => {
+          console.error('Streaming error:', error);
+          const errorMsg: Message = {
+            id: crypto.randomUUID(),
+            role: 'assistant',
+            content: `Có lỗi khi gửi yêu cầu: ${error}. Vui lòng thử lại.`,
+            timestamp: Date.now(),
+            isMarkdown: false,
+          };
+          setMessages((prev) => [...prev, errorMsg]);
+          setStreamingContent('');
+          setStreamingMessageId('');
+          setIsLoading(false);
+        }
+      );
+    } catch (error) {
+      console.error('Lỗi khi gửi câu hỏi:', error);
+      const errorMsg: Message = {
+        id: crypto.randomUUID(),
+        role: 'assistant',
+        content: 'Có lỗi khi gửi yêu cầu. Vui lòng thử lại.',
+        timestamp: Date.now(),
+        isMarkdown: false,
+      };
+      setMessages((prev) => [...prev, errorMsg]);
+      setStreamingContent('');
+      setStreamingMessageId('');
+      setIsLoading(false);
+    }
+  };
+
+  const renderMessageContent = (msg: Message) => {
+    if (msg.isMarkdown && msg.role === 'assistant') {
+      return (
+        <div className="prose prose-invert max-w-none text-sm">
+          <ReactMarkdown
+            components={{
+              p: ({ children }) => <p className="text-zinc-300 mb-2">{children}</p>,
+              h1: ({ children }) => <h1 className="text-lg font-bold text-white mb-2">{children}</h1>,
+              h2: ({ children }) => <h2 className="text-base font-bold text-white mb-2">{children}</h2>,
+              h3: ({ children }) => <h3 className="text-sm font-bold text-white mb-2">{children}</h3>,
+              ul: ({ children }) => <ul className="list-disc list-inside text-zinc-300 mb-2">{children}</ul>,
+              ol: ({ children }) => <ol className="list-decimal list-inside text-zinc-300 mb-2">{children}</ol>,
+              li: ({ children }) => <li className="mb-1">{children}</li>,
+              blockquote: ({ children }) => <blockquote className="border-l-4 border-blue-500 pl-3 italic text-zinc-400 mb-2">{children}</blockquote>,
+              code: ({ children, inline }) => 
+                inline ? (
+                  <code className="bg-zinc-800 text-orange-400 px-1.5 py-0.5 rounded text-xs font-mono">{children}</code>
+                ) : (
+                  <pre className="bg-zinc-900 text-orange-400 p-3 rounded-md text-xs font-mono overflow-x-auto mb-2">
+                    <code>{children}</code>
+                  </pre>
+                ),
+              a: ({ href, children }) => <a href={href} className="text-blue-400 hover:text-blue-300 underline">{children}</a>,
+              strong: ({ children }) => <strong className="font-bold text-white">{children}</strong>,
+              em: ({ children }) => <em className="italic text-zinc-300">{children}</em>,
+              table: ({ children }) => <table className="border-collapse border border-zinc-700 mb-2">{children}</table>,
+              thead: ({ children }) => <thead className="bg-zinc-800">{children}</thead>,
+              tbody: ({ children }) => <tbody>{children}</tbody>,
+              tr: ({ children }) => <tr className="border border-zinc-700">{children}</tr>,
+              th: ({ children }) => <th className="border border-zinc-700 px-2 py-1 text-left">{children}</th>,
+              td: ({ children }) => <td className="border border-zinc-700 px-2 py-1">{children}</td>,
+            }}
+          >
+            {msg.content}
+          </ReactMarkdown>
+        </div>
+      );
+    }
+
+    return (
+      <div className={`text-sm leading-relaxed whitespace-pre-wrap ${
+        msg.role === 'user' 
+          ? 'text-white' 
+          : 'text-zinc-300'
+      }`}>
+        {msg.content}
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex flex-col h-full max-h-[85vh] w-full max-w-4xl mx-auto bg-[#0a0a0a] text-zinc-100 rounded-2xl border border-white/10 shadow-2xl relative overflow-hidden mt-6">
+      
+      {/* Header */}
+      <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0a0a0a] shrink-0 z-10">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate('/')} className="text-zinc-500 hover:text-white transition-colors">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <div className="flex items-center gap-2">
+             <h2 className="font-semibold text-sm">AI Knowledge Assistant</h2>
+          </div>
+        </div>
+        <div className="text-xs text-emerald-500 flex items-center gap-1.5 font-mono">
+          <CheckCircle2 className="h-3.5 w-3.5" />
+          RAG Engine Ready
+        </div>
+      </div>
+
+      {/* Message List */}
+      <div className="flex-1 overflow-y-auto p-6 space-y-8 group scrollbar-custom">
+        {messages.length === 0 ? (
+          <div className="h-full flex flex-col items-center justify-center text-zinc-600 text-sm space-y-4">
+            <Database className="h-12 w-12 opacity-20" />
+            <p>Hệ thống đã sẵn sàng. Hãy đặt câu hỏi về tài liệu của bạn.</p>
+          </div>
+        ) : (
+          messages.map((msg) => {
+            const isUser = msg.role === 'user';
+            
+            return (
+              <div 
+                key={msg.id} 
+                className={`flex w-full animate-in fade-in duration-500 ${isUser ? 'justify-end' : 'justify-start'}`}
+              >
+                <div className={`flex flex-col space-y-2 max-w-[85%] ${isUser ? 'items-end' : 'items-start'}`}>
+                  
+                  <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                    {isUser ? 'You' : 'AI Assistant'}
+                  </div>
+                  
+                  {/* Tool UI của AI (chỉ hiện bên trái) */}
+                  {!isUser && msg.hasTools && (
+                    <div className="my-2 space-y-1 bg-[#111] p-2 rounded-xl border border-white/5 w-full">
+                       <div className="flex items-center gap-3 p-3 text-sm text-zinc-400">
+                          <div className="p-1.5 bg-blue-500/10 text-blue-400 rounded-md"><Database className="h-4 w-4" /></div>
+                          <span>Searching Knowledge Base...</span>
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500 ml-auto" />
+                       </div>
+                    </div>
+                  )}
+
+                  {/* Nội dung Text */}
+                  <div className={`text-sm leading-relaxed ${
+                    isUser 
+                      ? 'bg-zinc-800 text-white px-5 py-3 rounded-2xl rounded-tr-sm shadow-sm whitespace-pre-wrap' 
+                      : ''
+                  }`}>
+                    {renderMessageContent(msg)}
+                  </div>
+
+                </div>
+              </div>
+            );
+          })
+        )}
+        
+        {/* Streaming Content */}
+        {isLoading && streamingContent && (
+          <div className="flex w-full justify-start">
+            <div className="flex flex-col space-y-2 items-start max-w-[85%]">
+               <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">AI Assistant</div>
+               <div className="prose prose-invert max-w-none text-sm">
+                 <ReactMarkdown
+                   components={{
+                     p: ({ children }) => <p className="text-zinc-300 mb-2">{children}</p>,
+                     h1: ({ children }) => <h1 className="text-lg font-bold text-white mb-2">{children}</h1>,
+                     h2: ({ children }) => <h2 className="text-base font-bold text-white mb-2">{children}</h2>,
+                     h3: ({ children }) => <h3 className="text-sm font-bold text-white mb-2">{children}</h3>,
+                     ul: ({ children }) => <ul className="list-disc list-inside text-zinc-300 mb-2">{children}</ul>,
+                     ol: ({ children }) => <ol className="list-decimal list-inside text-zinc-300 mb-2">{children}</ol>,
+                     li: ({ children }) => <li className="mb-1">{children}</li>,
+                     code: ({ children, inline }) => 
+                       inline ? (
+                         <code className="bg-zinc-800 text-orange-400 px-1.5 py-0.5 rounded text-xs font-mono">{children}</code>
+                       ) : (
+                         <pre className="bg-zinc-900 text-orange-400 p-3 rounded-md text-xs font-mono overflow-x-auto mb-2">
+                           <code>{children}</code>
+                         </pre>
+                       ),
+                   }}
+                 >
+                   {streamingContent}
+                 </ReactMarkdown>
+               </div>
+            </div>
+          </div>
+        )}
+        
+        {/* Loading State của AI (khi chưa có streaming content) */}
+        {isLoading && !streamingContent && (
+          <div className="flex w-full justify-start">
+            <div className="flex flex-col space-y-2 items-start">
+               <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">AI Assistant</div>
+               <div className="flex items-center gap-2 text-zinc-500">
+                 <CircleDashed className="h-4 w-4 animate-spin" />
+                 <span className="text-sm animate-pulse">Đang truy xuất dữ liệu...</span>
+               </div>
+            </div>
+          </div>
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Input Area */}
+      <div className="p-4 bg-[#0a0a0a] border-t border-white/5 shrink-0">
+        <form onSubmit={handleSubmit} className="relative flex items-center gap-2">
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={inputValue}
+              onChange={(e) => setInputValue(e.target.value)}
+              placeholder="Nhập tin nhắn..."
+              disabled={isLoading}
+              className="w-full bg-[#111] border border-white/10 text-white rounded-xl pl-4 pr-12 py-3.5 focus:outline-none focus:ring-1 focus:ring-zinc-600 placeholder-zinc-600 text-sm"
+            />
+            <button
+              type="submit"
+              disabled={!inputValue.trim() || isLoading}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 bg-white text-black hover:bg-zinc-300 rounded-md transition-colors disabled:opacity-30"
+            >
+              <ArrowLeft className="h-4 w-4 rotate-90" />
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <style>{`
+        .scrollbar-custom::-webkit-scrollbar { width: 6px; }
+        .scrollbar-custom::-webkit-scrollbar-track { background: transparent; }
+        .scrollbar-custom::-webkit-scrollbar-thumb { background: transparent; border-radius: 10px; }
+        .scrollbar-custom:hover::-webkit-scrollbar-thumb { background: #27272a; }
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+      `}</style>
+    </div>
+  );
+}
+</file>
+
+<file path="src/hooks/useAuth.ts">
+import { useAuthStore } from '../store/useAuthStore';
+
+export const useAuth = () => {
+  const user = useAuthStore((state) => state.user);
+  const token = useAuthStore((state) => state.token);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const login = useAuthStore((state) => state.login);
+  const logout = useAuthStore((state) => state.logout);
+
+  return { user, token, isAuthenticated, login, logout };
+};
+</file>
+
+<file path="src/hooks/useChat.ts">
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { chatService } from '../services/chatService';
+import type { ChatMessage, ChatThread } from '../types';
+
+export const useChatThreads = () => {
+  return useQuery<ChatThread[]>({
+    queryKey: ['chatThreads'],
+    queryFn: chatService.fetchThreads,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+export const useChatHistory = (sessionId: string) => {
+  return useQuery<ChatMessage[]>({
+    queryKey: ['chat', sessionId],
+    queryFn: () => chatService.fetchChatHistory(sessionId),
+    enabled: Boolean(sessionId),
+    staleTime: 1000 * 60 * 3,
+  });
+};
+
+export const useSendChatMessage = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ sessionId, content }: { sessionId: string; content: string }) =>
+      chatService.sendMessage(sessionId, content),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['chat', variables.sessionId] });
+      queryClient.invalidateQueries({ queryKey: ['chatThreads'] });
+    },
+  });
+};
+</file>
+
+<file path="src/hooks/useDocumentMutations.ts">
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { documentsService } from '../services/documentsService';
+
+export const useDeleteDocument = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => documentsService.deleteDocument(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['documents'] });
+    },
+  });
+};
+
+export const useUploadDocument = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (file: File) => documentsService.uploadDocument(file),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['documents'] });
+    },
+  });
+};
+</file>
+
+<file path="src/hooks/useDocuments.ts">
+// src/hooks/useDocuments.ts
+import { useQuery } from '@tanstack/react-query';
+import { documentsService } from '../services/documentsService';
+import type { RAGDocument } from '../types';
+
+const ACTIVE_STATUSES = new Set(['pending', 'processing']);
+
+function hasActiveDocuments(documents?: RAGDocument[]) {
+  return Boolean(documents?.some((doc) => ACTIVE_STATUSES.has(doc.status)));
+}
+
+export const useDocuments = () => {
+  return useQuery<RAGDocument[]>({
+    queryKey: ['documents'],
+    queryFn: documentsService.listDocuments,
+    staleTime: 2000,
+    refetchInterval: (query) => (hasActiveDocuments(query.state.data) ? 3000 : false),
+  });
+};
+
+export const useDocumentsList = useDocuments;
+</file>
+
+<file path="src/index.css">
+@import "tailwindcss";
+
+/* 1. Đổi font chính thành JetBrains Mono */
+@theme {
+  --font-sans: 'JetBrains Mono', monospace;
+}
+
+@layer base {
+  /* 2. Lệnh ép toàn bộ chữ trên Web thành in đậm (Bold) */
+  body {
+    @apply font-bold;
+  }
+
+  /* Fix bàn tay giữ nguyên */
+  button, 
+  [role="button"], 
+  a {
+    @apply cursor-pointer;
+  }
+  
+  button:disabled, 
+  [disabled],
+  [data-disabled] {
+    @apply cursor-not-allowed;
+  }
+}
+</file>
+
+<file path="src/layout/AppLayout.tsx">
+import React, { useState } from "react";
+import { 
+  Zap, 
+  LayoutDashboard, 
+  MessageSquare, 
+  FileText, 
+  Image as ImageIcon, 
+  Mic, 
+  Users, 
+  Settings, 
+  History, 
+  Search,
+  Bell,
+  Info,
+  Moon,
+  Menu,
+  ChevronDown,
+  ChevronRight,
+  UserStar 
+} from "lucide-react";
+import { clsx } from "clsx";
+import { Outlet, useNavigate } from 'react-router-dom';
+import { ChatSession } from "@/features/chat/chatdashboard";
+
+interface AppLayoutProps {
+  children?: React.ReactNode;
+  sessions?: ChatSession[];
+  onNewChat?: () => void;
+}
+
+export const AppLayout = ({ children, sessions,  onNewChat }: AppLayoutProps) => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  const navigate = useNavigate();
+  return (
+    // Nền tổng đổi thành Đen tuyền (bg-black)
+    <div className="flex h-screen w-full overflow-hidden bg-black font-sans text-white">
+      
+      {/* ================= SIDEBAR ================= */}
+      <aside
+        className={clsx(
+          "flex h-full flex-col bg-black transition-all duration-300 ease-in-out border-r border-white/10",
+          isSidebarOpen ? "w-[280px]" : "w-0 overflow-hidden opacity-0"
+        )}
+      >
+        <div className="flex h-24 items-center justify-center border-b border-white/10 shrink-0">
+          <div 
+            onClick={() => navigate('/')} // Quay về trang Dashboard
+            className="flex items-center gap-2 text-2xl font-bold tracking-wide text-white cursor-pointer hover:opacity-80 transition-opacity"
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-black">
+              <Zap className="h-5 w-5 fill-current" />
+            </div>
+            Life is Good
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-1 custom-scrollbar">
+          
+          {/* Nút Active đổi thành Xám than (bg-zinc-900) */}
+          <button className="flex w-full items-center gap-3 rounded-xl  px-4 py-3 text-sm font-semibold text-white shadow-sm transition-colors mb-4 border border-white/5">
+            <LayoutDashboard className="h-5 w-5" /> Main Dashboard
+          </button>
+          
+          <div className="pt-2 pb-1 px-4 text-xs font-bold tracking-wider text-gray-500">AI TOOLS</div>
+          
+          <button onClick={onNewChat} className="flex w-full items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors">
+            <MessageSquare className="h-5 w-5" /> AI Assistant
+          </button>
+  {/* PHẦN MỚI: Danh sách lịch sử chat ở Sidebar (Đã Redesign) */}
+          <div className="mt-4 flex flex-col gap-1">
+            {/* Header của danh sách */}
+            <div className="px-4 py-2 flex items-center justify-between">
+              <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
+                Recent Chats
+              </span>
+            </div>
+            
+            {/* Khu vực chứa các item có thanh cuộn */}
+            <div className="flex flex-col space-y-0.5 max-h-[35vh] overflow-y-auto px-2 scrollbar-custom">
+              {sessions?.length === 0 ? (
+                <div className="px-3 py-2 text-xs text-zinc-600 italic">
+                  No recent chats
+                </div>
+              ) : (
+                sessions?.map((session) => (
+                  <button
+                    key={session.id}
+                    onClick={() => navigate(`/chat?id=${session.id}`)}
+                    className="group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-zinc-400 hover:bg-zinc-900/80 hover:text-zinc-100 transition-all duration-200 text-left overflow-hidden"
+                  >
+                    {/* Indicator Line: Vạch kẻ dọc hiện ra mượt mà bên trái khi hover */}
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 h-0 w-1 bg-blue-500 rounded-r-full opacity-0 group-hover:h-3/5 group-hover:opacity-100 transition-all duration-300 ease-out" />
+                    
+                    {/* Icon Chat: Thay thế dấu chấm bằng icon tinh tế hơn */}
+                    <MessageSquare className="h-4 w-4 shrink-0 text-zinc-600 group-hover:text-blue-500 transition-colors duration-300" />
+                    
+                    {/* Nội dung text với hiệu ứng cắt chữ (truncate) */}
+                    <div className="flex flex-col flex-1 overflow-hidden">
+                      <span className="truncate font-medium">{session.title}</span>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>         
+          <div className="my-4 border-t border-white/10" />
+
+          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors">
+            <Users className="h-5 w-5" /> Users List
+          </button>
+          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors">
+            <History className="h-5 w-5" /> History
+          </button>
+          <button 
+            onClick={() => navigate('/admin')}
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors"
+          >
+            <Settings className="h-5 w-5" /> Admin Panel
+          </button>
+
+          <div className="pt-2">
+            <button 
+              onClick={() => setIsSettingsOpen(!isSettingsOpen)}
+              className={clsx(
+                "flex w-full items-center justify-between rounded-xl px-4 py-3 text-sm font-medium transition-colors hover:bg-white/5",
+                isSettingsOpen ? "text-white bg-white/5" : "text-gray-400"
+              )}
+            >
+              <div className="flex items-center gap-3">
+                <Settings className="h-5 w-5" /> System Settings
+              </div>
+              {isSettingsOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+            </button>
+
+            {isSettingsOpen && (
+              <div className="mt-1 flex flex-col gap-1 pl-11 pr-4 animate-in slide-in-from-top-2 duration-200">
+                <button className="flex w-full items-center justify-start rounded-lg py-2.5 text-sm font-medium text-gray-500 hover:text-white transition-colors">
+                  Profile Settings
+                </button>
+                <button 
+                  onClick={() => navigate('/subscription')} // THÊM DÒNG NÀY
+                  className="flex w-full items-center justify-start rounded-lg py-2.5 text-sm font-medium text-gray-500 hover:text-white transition-colors"
+                >
+                  Subscription Plan
+                </button>
+                <button className="flex w-full items-center justify-start rounded-lg py-2.5 text-sm font-medium text-gray-500 hover:text-white transition-colors">
+                  Authentication
+                </button>
+              </div>
+            )}
+          </div>
+          <button onClick={() => navigate('/founders')} className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-colors">
+            <UserStar className="h-5 w-5" /> Founder
+          </button>
+
+        </div>
+      </aside>
+
+      {/* ================= HEADER & MAIN CONTENT ================= */}
+      <div className="flex flex-1 flex-col overflow-hidden">
+        <header className="flex h-24 items-center justify-between px-6 lg:px-10 shrink-0">
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2 text-sm text-gray-400">
+               <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="mr-2 hover:text-white">
+                  <Menu className="h-5 w-5" />
+               </button>
+               <span>Pages</span>
+               <span>/</span>
+               <span>AI Assistant</span>
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight text-white">Main Dashboard</h1>
+          </div>
+          
+          {/* Thanh công cụ đổi thành Xám than (bg-zinc-900) */}
+          <div className="flex items-center gap-4 rounded-full bg-zinc-900 p-2 pr-3 shadow-md border border-white/5">
+            <button className="p-2 text-gray-400 hover:text-white transition-colors"><Moon className="h-5 w-5" /></button>
+            {/* Avatar đổi thành Xám trung tính (bg-zinc-800) */}
+            <div className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-zinc-800 text-sm font-bold text-white border border-white/10 hover:bg-white/10 transition-colors">
+              AP
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-auto p-6 lg:p-10">
+          <div className="mx-auto max-w-7xl h-full">
+             {children || <Outlet />} 
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+};
+</file>
+
+<file path="src/lib/utils.ts">
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs))
+}
+</file>
+
+<file path="src/main.jsx">
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import './index.css'
+import App from './App.jsx'
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+)
+</file>
+
+<file path="src/main.tsx">
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import './index.css';
+import App from './App.tsx';
+import { BrowserRouter } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
+const queryClient = new QueryClient();
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </BrowserRouter>
+  </StrictMode>,
+);
+</file>
+
+<file path="src/page/admin/founder.tsx">
+import React from 'react';
+import { data } from 'react-router-dom';
+import NhanImg from '../../assets/NhanNguyen.jpg';
+import MinhImg from '../../assets/PhamMinh.jpg';
+import TrungImg from '../../assets/ThanhTrung.jpg';
+import DungImg from '../../assets/DucDung.png';
+
+const founders = [
+  { name: "Nhan Nguyen", role: "Founder", desc: "Leading the vision for Multi-Agent systems and RAG optimization. Human-centric AI specialist focused on deep learning and complex reasoning.", img: NhanImg },
+  { name: "Minh Pham", role: "CTO", desc: "SpecialNist in Vector Embeddings and semantic search. Bridging the gap between raw data and true contextual understanding through prompt engineering.", img: MinhImg },
+  { name: "Dung Duc", role: "CTO", desc: "Master of Dockerization and system architecture. Ensuring high-speed data processing and robust reliability for thousands of concurrent users.", img: DungImg },
+  { name: "Trung Pham", role: "CEO", desc: "Trung", img: TrungImg },
+];
+
+export default function FoundersPage() {
+  return (
+    <div className="flex flex-col items-center py-12 px-6">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-16">
+        <span className="text-4xl"></span>
+        <h1 className="text-5xl font-bold text-white">Our team</h1>
+      </div>
+
+      {/* Grid 4 người */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl">
+        {founders.map((person, idx) => (
+          <div key={idx} className="flex flex-col items-center text-center">
+            {/* Khối ảnh và Badge */}
+            <div className="relative mb-6">
+              <img 
+                src={person.img} 
+                alt={person.name}
+                className="w-full aspect-[4/5] object-cover rounded-[32px] bg-zinc-100" 
+              />
+              {/* Badge chức danh */}
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white px-6 py-2 rounded-full shadow-md whitespace-nowrap">
+                <span className="text-[11px] font-bold text-black uppercase tracking-wider">
+                  {person.role}
+                </span>
+              </div>
+            </div>
+
+            {/* Thông tin */}
+            <h3 className="text-2xl font-bold text-[#white] mb-3">{person.name}</h3>
+            <p className="text-zinc-500 text-sm leading-relaxed px-4">
+              {person.desc}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/page/admin/package.json">
+{}
+</file>
+
+<file path="src/page/admin/src/.gitkeep">
+
+</file>
+
+<file path="src/page/admin/src/knowledgebase.tsx">
+import React, { useCallback } from 'react';
+import { Document } from 'src/features/admin/types';
+import UploadZone from '../../../features/admin/knowledge-base/components/uploadzone';
+import DocumentTable from '../../../features/admin/knowledge-base/components/documenttable';
+import { X } from 'lucide-react';
+import { useDocuments } from '../../../hooks/useDocuments';
+import { useUploadDocument, useDeleteDocument } from '../../../hooks/useDocumentMutations';
+import type { RAGDocument } from '../../../types';
+
+interface KnowledgeBaseProps {
+  onClose?: () => void;
+}
+
+function toTableDocument(doc: RAGDocument): Document {
+  const sizeMatch = doc.size?.match(/^([\d.]+)\s*(\w+)?/i);
+  const sizeNum = sizeMatch
+    ? parseFloat(sizeMatch[1]) * (sizeMatch[2]?.toUpperCase() === 'MB' ? 1024 * 1024 : 1024)
+    : 0;
+
+  let status: Document['status'] = 'pending';
+  if (doc.status === 'completed') status = 'completed';
+  else if (doc.status === 'processing') status = 'processing';
+  else if (doc.status === 'failed' || doc.status === 'error') status = 'failed';
+
+  return {
+    id: doc.id,
+    name: doc.name,
+    size: sizeNum,
+    uploadDate: doc.uploadDate
+      ? new Date(doc.uploadDate).toLocaleDateString('vi-VN')
+      : '',
+    status,
+  };
+}
+
+export default function KnowledgeBasePage({ onClose }: KnowledgeBaseProps) {
+  const { data: documents = [], isLoading, isError, refetch } = useDocuments();
+  const { mutate: uploadDoc } = useUploadDocument();
+  const { mutate: deleteDoc } = useDeleteDocument();
+
+  const tableDocs = documents.map(toTableDocument);
+
+  const handleFilesAdded = useCallback(
+    (newFiles: File[]) => {
+      newFiles.forEach((file) => {
+        uploadDoc(file, {
+          onSuccess: () => refetch(),
+          onError: (err) => {
+            alert(`Lỗi tải file "${file.name}": ${err.message}`);
+          },
+        });
+      });
+    },
+    [uploadDoc, refetch]
+  );
+
+  const handleDeleteFile = (idToDelete: string) => {
+    deleteDoc(idToDelete, {
+      onSuccess: () => refetch(),
+      onError: (err) => alert(`Lỗi xóa: ${err.message}`),
+    });
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 sm:p-8"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-6xl max-h-[95vh] overflow-y-auto bg-[#0a0a0a] text-gray-100 rounded-2xl shadow-2xl border border-gray-800 p-8 relative"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          onClick={onClose}
+          className="absolute top-6 right-6 p-2 bg-gray-800/50 text-gray-400 hover:text-white hover:bg-red-500/80 rounded-full transition-all"
+          title="Đóng cửa sổ"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
+        <div className="space-y-8 mt-2">
+          <div>
+            <h1 className="text-3xl font-bold text-white tracking-tight">Knowledge Base</h1>
+            <p className="text-gray-500 mt-2">Quản lý và nạp tri thức cho hệ thống RAG.</p>
+          </div>
+
+          <div className="bg-[#111] border border-gray-800 rounded-2xl p-6 shadow-xl">
+            <UploadZone onFilesAdded={handleFilesAdded} />
+          </div>
+
+          {isError && (
+            <p className="text-sm text-red-400 text-center">
+              Không kết nối được backend. Kiểm tra API đang chạy tại port 8000.
+            </p>
+          )}
+
+          {isLoading ? (
+            <p className="text-sm text-zinc-500 text-center">Đang tải danh sách tài liệu...</p>
+          ) : (
+            <div className="bg-[#111] border border-gray-800 rounded-2xl p-6 shadow-xl">
+              <DocumentTable documents={tableDocs} onDelete={handleDeleteFile} />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+</file>
+
+<file path="src/page/admin/subscriptionpage.tsx">
+import React from 'react';
+
+export default function SubscriptionPage() {
+  return (
+    // Container bao ngoài cùng, căn giữa toàn bộ nội dung
+    <div className="flex h-full w-full items-center justify-center p-6">
+      
+      {/* 1. Outer Card (Khối bao ngoài cùng có màu đen tuyền) */}
+      <div className="w-full max-w-5xl rounded-2xl border border-white/5 bg-[#0b0b0c] p-2 shadow-2xl">
+        
+        {/* 2. Inner Card (Khối xám nổi lên chứa nội dung chính) */}
+        <div className="flex flex-col items-start justify-between rounded-xl border border-white/5 bg-[#18181b] p-8 md:flex-row md:items-center lg:p-12">
+          
+          {/* Phần bên trái: Badge và Tên gói */}
+          <div className="space-y-5">
+            {/* Badge CURRENT PLAN */}
+            <span className=" rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold tracking-widest text-zinc-300 uppercase">
+              Current Plan
+            </span>
+            
+            <div className="space-y-1.5">
+              <h2 className="text-3xl font-bold tracking-tight text-white md:text-4xl">
+                Unlimited Plan
+              </h2>
+              <p className="text-sm text-zinc-400 font-medium">
+                You are currently on Unlimited Plan.
+              </p>
+            </div>
+          </div>
+
+          {/* Phần bên phải: Giá tiền và Nút thao tác */}
+          <div className="mt-8 flex flex-col items-start space-y-5 md:mt-0 md:items-end">
+            <div className="text-3xl font-bold text-white md:text-4xl">
+              $5<span className="text-lg font-medium text-zinc-400">/month</span>
+            </div>
+            
+            <button className="rounded-lg bg-white px-6 py-3 text-sm font-bold text-black transition-all hover:bg-zinc-200 active:scale-95">
+              Manage your Subscription
+            </button>
+          </div>
+          
+        </div>
+
+        {/* 3. Footer Text (Nằm ngoài Inner Card nhưng trong Outer Card) */}
+        <div className="p-6 text-center text-xs font-medium text-zinc-500">
+          Got a question regarding your subscription? Chat with us via{' '}
+          <a 
+            href="mailto:hello@horizon-ui.com" 
+            className="font-bold text-white hover:underline transition-colors"
+          >
+            nguyennhan100624@gmail.com(SCAM)
+          </a>
+        </div>
+        
+      </div>
+      
+    </div>
+  );
+}
+</file>
+
+<file path="src/page/user/package.json">
+
+</file>
+
+<file path="src/page/user/src/.gitkeep">
+
+</file>
+
+<file path="src/pages/admin/AdminPage.tsx">
+// src/pages/admin/AdminPage.tsx
+import { useState, useEffect } from "react";
+import { useAuthStore } from "../../store/useAuthStore";
+import { AppLayout } from "../../layout/AppLayout";
+import { DocumentList } from "../../features/admin/component/DocumentList"; 
+import { UploadZone } from "../../features/admin/component/UploadZone";
+import { ChatSession } from "../../features/chat/chatdashboard";
+import { chatService } from "../../services/chatService";
+
+export function AdminPage() {
+  // Lấy hàm Đăng xuất từ store
+  const logout = useAuthStore((state) => state.logout);
+  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+
+  // Fetch lịch sử chat từ API
+  const [adminSessions, setAdminSessions] = useState<ChatSession[]>([]);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      chatService.fetchThreads()
+        .then((data: any) => setAdminSessions(data))
+        .catch(err => console.error("Error fetching threads in admin:", err));
+    }
+  }, [isAuthenticated]);
+
+  return (
+    <AppLayout sessions={adminSessions} onNewChat={() => {}}>
+      <div className="max-w-4xl mx-auto space-y-8 py-10">
+        
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-white font-mono">QUẢN TRỊ HỆ THỐNG</h1>
+            <p className="text-zinc-400 mt-2">Quản lý tài liệu và cấu hình hệ thống RAG.</p>
+          </div>
+          {/* Nút Đăng xuất */}
+          <button 
+            onClick={logout}
+            className="flex items-center gap-2 px-4 py-2 bg-red-600/20 text-red-400 border border-red-600/30 rounded-lg hover:bg-red-600/30 transition-colors text-sm font-medium"
+          >
+            Đăng xuất
+          </button>
+        </div>
+
+        <UploadZone />
+        <DocumentList />
+
+      </div>
+    </AppLayout>
+  );
+}
+</file>
+
+<file path="src/pages/admin/src/.gitkeep">
+
+</file>
+
+<file path="src/pages/user/ChatPage.tsx">
+import { AppLayout } from "../../layout/AppLayout";
+import { Sparkles } from "lucide-react";
+
+export function ChatPage() {
+  return (
+    <AppLayout>
+      <div className="flex h-full flex-col items-center justify-center space-y-6 text-center">
+        
+        <div className="rounded-full bg-blue-50 p-4">
+          <Sparkles className="h-12 w-12 text-blue-600" />
+        </div>
+        
+        <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+          Xin chào, hôm nay tôi có thể giúp gì?
+        </h2>
+        
+        <p className="max-w-md text-slate-500">
+          Hãy chọn một cuộc trò chuyện ở thanh bên trái để tiếp tục, hoặc bắt đầu một cuộc trò chuyện mới.
+        </p>
+
+      </div>
+    </AppLayout>
+  );
+}
+</file>
+
+<file path="src/services/.gitkeep">
+
+</file>
+
+<file path="src/services/apiClient.ts">
+// src/services/apiClient.ts
+import axios from 'axios';
+import { useAuthStore } from '../store/useAuthStore';
+import type { AxiosError } from 'axios';
+
+const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
+  headers: { 'Content-Type': 'application/json' },
+  timeout: 120000,
+});
+
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = useAuthStore.getState().token;
+    if (token && config.headers) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+apiClient.interceptors.response.use(
+  (response) => response.data,
+  (error: AxiosError) => {
+    if (error.response?.status === 401) {
+      useAuthStore.getState().logout();
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default apiClient;
+</file>
+
+<file path="src/services/authService.ts">
+import apiClient from './apiClient';
+import { mockLoginAPI } from './mockData';
+import type { User } from '../types';
+
+export interface LoginPayload {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  user: User;
+}
+
+export const authService = {
+  login: async (payload: LoginPayload): Promise<LoginResponse> => {
+    if (import.meta.env.VITE_USE_MOCK === 'true') {
+      return mockLoginAPI(payload.email, payload.password);
+    }
+
+    const response = await apiClient.post('/auth/login', payload);
+    return {
+      token: response.access_token,
+      user: response.user,
+    };
+  },
+};
+</file>
+
+<file path="src/services/chatService.ts">
+import apiClient from './apiClient';
+import { fetchMockChatHistory, fetchMockChatThreads, sendMockChatMessage } from './mockData';
+import type { ChatMessage, ChatThread } from '../types';
+import { useAuthStore } from '../store/useAuthStore';
+
+export const chatService = {
+  fetchThreads: async (): Promise<ChatThread[]> => {
+    if (import.meta.env.VITE_USE_MOCK === 'true') {
+      return fetchMockChatThreads();
+    }
+    return apiClient.get('/chat/threads');
+  },
+
+  fetchChatHistory: async (sessionId: string): Promise<ChatMessage[]> => {
+    if (import.meta.env.VITE_USE_MOCK === 'true') {
+      return fetchMockChatHistory(sessionId);
+    }
+    const data = await apiClient.get(`/chat/${sessionId}`) as Array<{
+      role: 'user' | 'assistant';
+      content: string;
+    }>;
+    return data.map((item, index) => ({
+      id: `${sessionId}-${index}`,
+      role: item.role,
+      content: item.content,
+      createdAt: new Date().toISOString(),
+      isMarkdown: true,
+    }));
+  },
+
+  sendMessage: async (sessionId: string, content: string): Promise<ChatMessage> => {
+    if (import.meta.env.VITE_USE_MOCK === 'true') {
+      return sendMockChatMessage(sessionId, content);
+    }
+    return apiClient.post(`/chat/${sessionId}/message`, { content });
+  },
+
+  // NEW: Streaming endpoint support using fetch with ReadableStream
+  streamChatMessage: async (
+    sessionId: string,
+    question: string,
+    onToken: (token: string) => void,
+    onComplete: (fullMessage: string) => void,
+    onError: (error: string) => void
+  ): Promise<void> => {
+    try {
+      console.log('[CHAT_SERVICE] Starting stream for question:', question);
+      
+      const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+      const token = useAuthStore.getState().token;
+      
+      const response = await fetch(`${baseURL}/chat/stream`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          question: question,
+          session_id: sessionId,
+          top_k: 5,
+          stream_format: 'sse',
+        }),
+      });
+
+      console.log('[CHAT_SERVICE] Response status:', response.status, response.statusText);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('[CHAT_SERVICE] Error response:', errorText);
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      if (!response.body) {
+        throw new Error('No response body');
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let fullMessage = '';
+      let buffer = '';
+
+      console.log('[CHAT_SERVICE] Starting to read stream...');
+
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) {
+            console.log('[CHAT_SERVICE] Stream ended normally');
+            break;
+          }
+
+          // Decode chunk and add to buffer
+          buffer += decoder.decode(value, { stream: true });
+
+          // Process complete SSE events (separated by double newlines)
+          const events = buffer.split('\n\n');
+
+          // Keep the last incomplete event in buffer
+          buffer = events[events.length - 1];
+
+          // Process all complete events
+          for (let i = 0; i < events.length - 1; i++) {
+            const event = events[i].trim();
+            if (!event) continue;
+
+            try {
+              // Parse SSE format
+              const lines = event.split('\n');
+              let eventType = '';
+              let eventData = '';
+
+              for (const line of lines) {
+                if (line.startsWith('event:')) {
+                  eventType = line.substring(6).trim();
+                } else if (line.startsWith('data:')) {
+                  eventData = line.substring(5).trim();
+                }
+              }
+
+              if (!eventData) continue;
+
+              const data = JSON.parse(eventData);
+
+              if (eventType === 'token') {
+                const token = data.content || '';
+                if (token) {
+                  fullMessage += token;
+                  onToken(token);
+                }
+              } else if (eventType === 'session') {
+                console.log('[CHAT_SERVICE] Session established:', data.session_id);
+              } else if (eventType === 'done') {
+                console.log('[CHAT_SERVICE] Stream completed. Total message length:', fullMessage.length);
+                onComplete(fullMessage);
+                reader.cancel();
+                return;
+              } else if (eventType === 'error') {
+                throw new Error(data.message || 'Unknown error from backend');
+              }
+            } catch (parseError) {
+              console.error('[CHAT_SERVICE] Failed to parse SSE event:', event, parseError);
+            }
+          }
+        }
+      } finally {
+        reader.cancel();
+      }
+
+      // If stream ended without explicit 'done' event, complete anyway
+      if (fullMessage) {
+        console.log('[CHAT_SERVICE] Completing without explicit done event');
+        onComplete(fullMessage);
+      } else {
+        console.warn('[CHAT_SERVICE] Stream ended with empty message');
+        onError('Empty response from server');
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Connection error';
+      console.error('[CHAT_SERVICE] Streaming error:', errorMessage);
+      onError(errorMessage);
+    }
+  },
+};
+</file>
+
+<file path="src/services/documentsService.ts">
+import apiClient from './apiClient';
+import { fetchMockDocuments, deleteMockDocument, uploadMockDocument } from './mockData';
+import type { RAGDocument } from '../types';
+
+export const documentsService = {
+  listDocuments: async (): Promise<RAGDocument[]> => {
+    if (import.meta.env.VITE_USE_MOCK === 'true') {
+      return fetchMockDocuments();
+    }
+    return apiClient.get('/documents');
+  },
+
+  uploadDocument: async (file: File): Promise<RAGDocument> => {
+    if (import.meta.env.VITE_USE_MOCK === 'true') {
+      return uploadMockDocument(file);
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return apiClient.post('/documents/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
+
+  deleteDocument: async (id: string): Promise<string> => {
+    if (import.meta.env.VITE_USE_MOCK === 'true') {
+      return deleteMockDocument(id);
+    }
+
+    return apiClient.delete(`/documents/${id}`);
+  },
+};
+</file>
+
+<file path="src/services/mockData.ts">
+// src/services/mockData.ts
+import type { ChatMessage, ChatThread, RAGDocument, User } from '../types';
+
+const currentDate = new Date().toISOString().split('T')[0];
+
+export const mockDocuments: RAGDocument[] = [
+  {
+    id: '1',
+    name: 'Báo cáo tài chính Q4_2025.pdf',
+    description: 'Tổng hợp báo cáo tài chính, doanh thu và dòng tiền cho quý 4 của dự án RAG-Anything.',
+    sourceUrl: 'https://example.com/reports/q4-2025',
+    size: '2.4 MB',
+    status: 'completed',
+    uploadDate: '2026-04-20',
+    category: 'Finance',
+    sections: [
+      {
+        title: 'Tổng quan tài chính',
+        summary: 'Phân tích doanh thu, lợi nhuận và chi phí trong quý.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Doanh thu thuần đạt 18.6 tỷ VND, tăng 22% so với cùng kỳ năm trước. Lợi nhuận gộp đạt 6.8 tỷ VND.'
+          },
+          {
+            type: 'table',
+            table: {
+              headers: ['Khoản mục', 'Quý 4/2025', 'Quý 4/2024', 'Tăng/Giảm'],
+              rows: [
+                ['Doanh thu thuần', '18.6 tỷ', '15.3 tỷ', '+21.6%'],
+                ['Lợi nhuận gộp', '6.8 tỷ', '5.1 tỷ', '+33.3%'],
+                ['Chi phí vận hành', '4.4 tỷ', '3.9 tỷ', '+12.8%'],
+              ],
+            },
+          },
+          {
+            type: 'image',
+            imageUrl: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=800&q=80',
+            alt: 'Biểu đồ tài chính quý 4'
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: '2',
+    name: 'Quy trình kiểm thử SecBERT.docx',
+    description: 'Tài liệu mô tả quy trình kiểm thử hệ thống SecBERT và các tiêu chí bảo mật.',
+    sourceUrl: 'https://example.com/docs/secbert-test-plan',
+    size: '1.1 MB',
+    status: 'processing',
+    uploadDate: '2026-04-22',
+    category: 'Security',
+    sections: [
+      {
+        title: 'Mục tiêu kiểm thử',
+        summary: 'Đảm bảo hệ thống SecBERT xử lý chính xác các luồng dữ liệu và giảm nhiễu tấn công.',
+        blocks: [
+          {
+            type: 'text',
+            text: 'Kiểm thử bao gồm đánh giá đầu vào, xử lý ngôn ngữ tự nhiên, và đảm bảo an toàn mô hình trước injection.'
+          },
+          {
+            type: 'table',
+            table: {
+              headers: ['Loại kiểm thử', 'Mục đích', 'Kết quả mong đợi'],
+              rows: [
+                ['Unit test', 'Kiểm tra chức năng nhỏ', 'Pass 100%'],
+                ['Integration test', 'Kiểm tra kết nối hệ thống', 'Không lỗi'],
+                ['Security test', 'Phát hiện lỗ hổng', 'Không có lỗ hổng nghiêm trọng'],
+              ],
+            },
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: '3',
+    name: 'Sơ đồ hệ thống RAG.png',
+    description: 'Sơ đồ kiến trúc tổng thể của hệ thống RAG và luồng dữ liệu.',
+    sourceUrl: 'https://example.com/assets/rag-architecture',
+    size: '5.8 MB',
+    status: 'error',
+    uploadDate: '2026-04-23',
+    category: 'Architecture',
+    sections: [
+      {
+        title: 'Kiến trúc tổng quan',
+        summary: 'Sơ đồ trình bày các thành phần RAG và luồng dữ liệu từ lưu trữ đến AI Assistant.',
+        blocks: [
+          {
+            type: 'image',
+            imageUrl: 'https://images.unsplash.com/photo-1581091870625-8760b6f30078?auto=format&fit=crop&w=800&q=80',
+            alt: 'Sơ đồ hệ thống'
+          },
+          {
+            type: 'text',
+            text: 'Dữ liệu được lưu tại Object Storage, đánh chỉ mục bởi VectorDB, và truy vấn bởi mô-đun RAG khi người dùng đặt câu hỏi.'
+          },
+        ],
+      },
+    ],
+  },
+];
+
+const mockChatThreads: ChatThread[] = [
+  {
+    id: 'thread-1',
+    title: 'Phân tích báo cáo tài chính',
+    updatedAt: '2026-04-23T09:20:00.000Z',
+    messages: [
+      {
+        id: 'msg-1',
+        role: 'user',
+        content: 'Cho tôi biết doanh thu Q4 năm 2025 là bao nhiêu?',
+        createdAt: '2026-04-23T09:17:00.000Z',
+      },
+      {
+        id: 'msg-2',
+        role: 'assistant',
+        content: 'Doanh thu thuần Q4/2025 đạt 18.6 tỷ VND, tăng 21.6% so với cùng kỳ.',
+        createdAt: '2026-04-23T09:18:00.000Z',
+      },
+    ],
+  },
+  {
+    id: 'thread-2',
+    title: 'Kiểm thử SecBERT',
+    updatedAt: '2026-04-22T14:08:00.000Z',
+    messages: [
+      {
+        id: 'msg-3',
+        role: 'user',
+        content: 'Mô tả các bước kiểm thử bảo mật cho SecBERT.',
+        createdAt: '2026-04-22T14:00:00.000Z',
+      },
+      {
+        id: 'msg-4',
+        role: 'assistant',
+        content: 'Quy trình bao gồm unit test, integration test và xét nghiệm lỗ hổng injection.',
+        createdAt: '2026-04-22T14:02:00.000Z',
+      },
+    ],
+  },
+];
+
+export const fetchMockDocuments = (): Promise<RAGDocument[]> =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(mockDocuments), 1200);
+  });
+
+export const fetchMockChatThreads = (): Promise<ChatThread[]> =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(mockChatThreads), 900);
+  });
+
+export const fetchMockChatHistory = (sessionId: string): Promise<ChatMessage[]> =>
+  new Promise((resolve) => {
+    const thread = mockChatThreads.find((item) => item.id === sessionId) || mockChatThreads[0];
+    setTimeout(() => resolve(thread.messages), 1000);
+  });
+
+export const sendMockChatMessage = (sessionId: string, content: string): Promise<ChatMessage> =>
+  new Promise((resolve) => {
+    const thread = mockChatThreads.find((item) => item.id === sessionId) || mockChatThreads[0];
+    const userMessage: ChatMessage = {
+      id: `msg-${Math.random().toString(36).slice(2, 10)}`,
+      role: 'user',
+      content,
+      createdAt: new Date().toISOString(),
+    };
+    const assistantMessage: ChatMessage = {
+      id: `msg-${Math.random().toString(36).slice(2, 10)}`,
+      role: 'assistant',
+      content: `Dựa trên dữ liệu RAG, tôi gợi ý: ${content}. Đây là kết quả phân tích của hệ thống.`,
+      createdAt: new Date().toISOString(),
+    };
+
+    thread.messages.push(userMessage, assistantMessage);
+    thread.updatedAt = new Date().toISOString();
+
+    setTimeout(() => resolve(assistantMessage), 1200);
+  });
+
+export const deleteMockDocument = (id: string): Promise<string> =>
+  new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (Math.random() < 0.1) {
+        reject(new Error('Lỗi mạng, không thể xóa!'));
+        return;
+      }
+
+      const index = mockDocuments.findIndex((doc) => doc.id === id);
+      if (index > -1) mockDocuments.splice(index, 1);
+      resolve('Xóa thành công');
+    }, 1000);
+  });
+
+export const uploadMockDocument = (file: File): Promise<RAGDocument> =>
+  new Promise((resolve) => {
+    setTimeout(() => {
+      const newDoc: RAGDocument = {
+        id: Math.random().toString(36).substring(2, 10),
+        name: file.name,
+        description: 'Tài liệu mới được tải lên để đánh chỉ mục và tạo vector.',
+        size: `${(file.size / (1024 * 1024)).toFixed(2)} MB`,
+        status: 'processing',
+        uploadDate: currentDate,
+        category: 'Uploaded',
+      };
+      mockDocuments.push(newDoc);
+      resolve(newDoc);
+    }, 1800);
+  });
+
+export const mockLoginAPI = async (email: string, password: string): Promise<{ token: string; user: User }> =>
+  new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (email === 'trungbucac@uet.edu.vn' && password === 'trunglmm') {
+        resolve({
+          token: 'eyJhbGciOiJIUzI1NiIsIn...fake_token_nhin_cho_nguy_hiem',
+          user: { id: 'u1', name: 'Dũng Nguyễn', email, role: 'admin' },
+        });
+      } else {
+        reject(new Error('Sai email hoặc mật khẩu!'));
+      }
+    }, 1000);
+  });
+</file>
+
+<file path="src/store/.gitkeep">
+
+</file>
+
+<file path="src/store/useAuthStore.ts">
+// src/store/useAuthStore.ts
+import { create } from 'zustand';
+
+// 1. Định nghĩa khuôn mẫu (Types) cho User và Store
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'user'; // Phân quyền
+}
+
+interface AuthState {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  login: (token: string, user: User) => void;
+  logout: () => void;
+}
+
+// 2. Tạo Đám mây trạng thái
+export const useAuthStore = create<AuthState>((set) => ({
+  // --- TRẠNG THÁI MẶC ĐỊNH (Khi mới vào web) ---
+  // Khôi phục token từ localStorage nếu người dùng đã đăng nhập trước đó rồi F5 lại
+  token: localStorage.getItem('access_token'),
+  user: localStorage.getItem('user_info') ? JSON.parse(localStorage.getItem('user_info') as string) : null,
+  isAuthenticated: !!localStorage.getItem('access_token'),
+
+  // --- CÁC HÀNH ĐỘNG (Actions) ---
+  login: (token: string, user: User) => {
+    // 1. Lưu vào trình duyệt để F5 không bị mất
+    localStorage.setItem('access_token', token);
+    localStorage.setItem('user_info', JSON.stringify(user));
+    
+    // 2. Cập nhật lên Đám mây Zustand để báo cho toàn bộ UI thay đổi
+    set({ token, user, isAuthenticated: true });
+  },
+
+  logout: () => {
+    // 1. Xóa khỏi trình duyệt
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('user_info');
+    
+    // 2. Xóa khỏi Đám mây
+    set({ token: null, user: null, isAuthenticated: false });
+  },
+}));
+</file>
+
+<file path="src/styles/.gitkeep">
+
+</file>
+
+<file path="src/types/index.ts">
+// src/types/index.ts
+
+export interface RAGContentBlock {
+  type: 'text' | 'image' | 'table';
+  text?: string;
+  imageUrl?: string;
+  alt?: string;
+  table?: {
+    headers: string[];
+    rows: string[][];
+  };
+}
+
+export interface RAGDocumentSection {
+  title: string;
+  summary: string;
+  blocks: RAGContentBlock[];
+}
+
+export interface RAGDocument {
+  id: string;
+  name: string;
+  description?: string;
+  sourceUrl?: string;
+  size: string;
+  status: 'pending' | 'processing' | 'completed' | 'failed' | 'error';
+  uploadDate: string;
+  category?: string;
+  sections?: RAGDocumentSection[];
+}
+
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  createdAt: string;
+  usedRag?: boolean;
+  attachments?: RAGContentBlock[];
+  isMarkdown?: boolean;
+}
+
+export interface ChatThread {
+  id: string;
+  title: string;
+  updatedAt: string;
+  messages: ChatMessage[];
+}
+
+export interface ChatResponse {
+  answer: string;
+  sources: string[];
+  usage?: {
+    prompt_tokens: number;
+    completion_tokens: number;
+  };
+}
+
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: 'admin' | 'user';
+}
+
+export interface DocumentUploadResult {
+  id: string;
+  name: string;
+  size: string;
+  status: 'processing' | 'completed' | 'error';
+  uploadDate: string;
+  category?: string;
+}
+</file>
+
+<file path="src/utils/.gitkeep">
+
+</file>
+
+<file path="src/vite-env.d.ts">
+/// <reference types="vite/client" />
+</file>
+
+<file path="tsconfig.app.json">
+{
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "target": "ESNext",
+    "useDefineForClassFields": true,
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+
+    /* Path Alias - PHẢI NẰM TRONG NGOẶC NÀY */
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }, 
+  "include": ["src"]
+}
+</file>
+
+<file path="tsconfig.app.tsbuildinfo">
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/component/common/button/button.tsx","./src/component/common/input/input.tsx","./src/component/common/modal/modal.tsx","./src/component/common/progressbar/progressbar.tsx","./src/component/common/toast/toast.tsx","./src/component/common/toggle/toggle.tsx","./src/features/admin/types.ts","./src/features/admin/component/documentlist.tsx","./src/features/admin/component/uploadzone.tsx","./src/features/admin/knowledge-base/components/configpanel.tsx","./src/features/admin/knowledge-base/components/documenttable.tsx","./src/features/admin/knowledge-base/components/pipelinetracker.tsx","./src/features/admin/knowledge-base/components/uploadzone.tsx","./src/features/auth/login.tsx","./src/features/auth/protectedroute.tsx","./src/features/chat/chatdashboard.tsx","./src/features/chat/chatpage.tsx","./src/features/chat/chatwindow.tsx","./src/hooks/useauth.ts","./src/hooks/usechat.ts","./src/hooks/usedocumentmutations.ts","./src/hooks/usedocuments.ts","./src/layout/applayout.tsx","./src/lib/utils.ts","./src/page/admin/founder.tsx","./src/page/admin/subscriptionpage.tsx","./src/page/admin/src/knowledgebase.tsx","./src/pages/admin/adminpage.tsx","./src/pages/user/chatpage.tsx","./src/services/apiclient.ts","./src/services/authservice.ts","./src/services/chatservice.ts","./src/services/documentsservice.ts","./src/services/mockdata.ts","./src/store/useauthstore.ts","./src/types/index.ts"],"version":"6.0.3"}
+</file>
+
+<file path="tsconfig.json">
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+</file>
+
+<file path="tsconfig.node.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "es2023",
+    "lib": ["ES2023"],
+    "module": "esnext",
+    "types": ["node"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts"]
+}
+</file>
+
+<file path="vite.config.js">
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+  ],
+})
+</file>
+
+<file path="vite.config.ts">
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+})
+</file>
+
+</files>
