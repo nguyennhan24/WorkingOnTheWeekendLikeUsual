@@ -36,6 +36,7 @@ export interface ChatMessage {
   createdAt: string;
   usedRag?: boolean;
   attachments?: RAGContentBlock[];
+  isMarkdown?: boolean;
 }
 
 export interface ChatThread {

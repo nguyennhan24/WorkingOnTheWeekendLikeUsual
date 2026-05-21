@@ -1,4 +1,4 @@
-﻿// src/services/apiClient.ts
+// src/services/apiClient.ts
 import axios from 'axios';
 import { useAuthStore } from '../store/useAuthStore';
 import type { AxiosError } from 'axios';
@@ -6,7 +6,7 @@ import type { AxiosError } from 'axios';
 const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
   headers: { 'Content-Type': 'application/json' },
-  timeout: 15000,
+  timeout: 120000,
 });
 
 apiClient.interceptors.request.use(

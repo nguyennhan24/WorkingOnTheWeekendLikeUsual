@@ -58,16 +58,17 @@ def process_document(
         return "not_found"
 
     collection_name = os.getenv("QDRANT_COLLECTION", "rag_documents")
-    qdrant_db = QdrantManager(
-        host=os.getenv("QDRANT_HOST", "localhost"),
-        port=int(os.getenv("QDRANT_PORT", "6333")),
-    )
     local_path = file_path
     resolved_storage_key = storage_key or f"{document_id}_{filename}"
 
     try:
         doc.status = "processing"
         db.commit()
+
+        qdrant_db = QdrantManager(
+            host=os.getenv("QDRANT_HOST", "localhost"),
+            port=int(os.getenv("QDRANT_PORT", "6333")),
+        )
 
         local_path = _resolve_local_file(file_path, resolved_storage_key)
         logger.info("Processing document %s from %s", filename, local_path)
@@ -94,10 +95,15 @@ def process_document(
         logger.info("Completed processing: %s", filename)
         return "completed"
 
-    except Exception:
-        doc.status = "failed"
-        db.commit()
-        logger.exception("Failed processing %s (path=%s)", filename, local_path)
+    except Exception as e:
+        logger.exception("Failed processing %s (path=%s). Reason: %s", filename, local_path, e)
+        try:
+            db.rollback()
+            # Cẩn thận: sau rollback, object 'doc' có thể bị expire, cần gán lại trạng thái an toàn
+            doc.status = "failed"
+            db.commit()
+        except Exception as db_e:
+            logger.error("Could not update status to failed in DB: %s", db_e)
         return "failed"
 
     finally:

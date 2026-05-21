@@ -1,5 +1,5 @@
-﻿import { Routes, Route } from 'react-router-dom';
-import { useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import { AppLayout } from './layout/AppLayout';
 import { ProtectedRoute } from './features/auth/ProtectedRoute';
 import { Login } from './features/auth/Login';
@@ -8,40 +8,35 @@ import ChatPage from './features/chat/chatpage';
 import ChatDashboard, { ChatSession } from './features/chat/chatdashboard';
 import FoundersPage from './page/admin/founder';
 import SubscriptionPage from './page/admin/subscriptionpage';
+import { useAuthStore } from './store/useAuthStore';
+import { chatService } from './services/chatService';
+import { ToastProvider, ToastViewport } from './component/common/Toast/Toast';
 
 export default function App() {
-  const [chatSessions, setChatSessions] = useState<ChatSession[]>([
-    {
-      id: '1',
-      title: 'Minh',
-      lastMessage: 'Gemini',
-      timestamp: 'Vừa xong',
-    },
-    {
-      id: '2',
-      title: 'Nhân',
-      lastMessage: 'Claude',
-      timestamp: 'Vừa xong',
-    },
-    {
-      id: '3',
-      title: 'Dũng',
-      lastMessage: 'ChatGPT',
-      timestamp: 'Vừa xong',
-    },
-    {
-      id: '4',
-      title: 'Trung',
-      lastMessage: 'Antigravity',
-      timestamp: 'Vừa xong',
-    },
-  ]);
+  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
+  const isAuthenticated = useAuthStore(state => state.isAuthenticated);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      chatService.fetchThreads()
+        .then((data: any) => {
+          setChatSessions(data);
+        })
+        .catch(err => {
+          console.error("Error fetching threads:", err);
+          // If the backend is unreachable or returns 401, log out to prevent being stuck
+          useAuthStore.getState().logout();
+        });
+    } else {
+      setChatSessions([]);
+    }
+  }, [isAuthenticated]);
 
   const handleNewChat = () => {
-    const newId = Date.now().toString();
+    const newId = crypto.randomUUID();
     const newSession: ChatSession = {
       id: newId,
-      title: `Cuộc trò chuyện mới #${chatSessions.length + 1}`,
+      title: `Cuộc trò chuyện mới`,
       lastMessage: 'Chưa có tin nhắn...',
       timestamp: 'Vừa xong',
     };
@@ -50,24 +45,27 @@ export default function App() {
   };
 
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
+    <ToastProvider swipeDirection="right">
+      <Routes>
+        <Route path="/login" element={<Login />} />
 
-      <Route
-        element={
-          <ProtectedRoute>
-            <AppLayout sessions={chatSessions} onNewChat={handleNewChat} />
-          </ProtectedRoute>
-        }
-      >
-        <Route path="/" element={<ChatDashboard sessions={chatSessions} onNewChat={handleNewChat} />} />
-        <Route path="/chat" element={<ChatPage />} />
-        <Route path="/subscription" element={<SubscriptionPage />} />
-        <Route path="/founders" element={<FoundersPage />} />
-      </Route>
+        <Route
+          element={
+            <ProtectedRoute>
+              <AppLayout sessions={chatSessions} onNewChat={handleNewChat} />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/" element={<ChatDashboard sessions={chatSessions} onNewChat={handleNewChat} />} />
+          <Route path="/chat" element={<ChatPage />} />
+          <Route path="/subscription" element={<SubscriptionPage />} />
+          <Route path="/founders" element={<FoundersPage />} />
+        </Route>
 
-      <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminPage /></ProtectedRoute>} />
-      <Route path="*" element={<ProtectedRoute><ChatDashboard sessions={chatSessions} onNewChat={handleNewChat} /></ProtectedRoute>} />
-    </Routes>
+        <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminPage /></ProtectedRoute>} />
+        <Route path="*" element={<ProtectedRoute><ChatDashboard sessions={chatSessions} onNewChat={handleNewChat} /></ProtectedRoute>} />
+      </Routes>
+      <ToastViewport />
+    </ToastProvider>
   );
 }
