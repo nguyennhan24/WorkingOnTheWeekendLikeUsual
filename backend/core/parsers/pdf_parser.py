@@ -1,6 +1,9 @@
 from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pathlib import Path
+from unstructured_client import UnstructuredClient
+from unstructured_client.models import shared, operations
+from unstructured_client.models.errors import SDKError
 import re
 import os
 import json
@@ -83,8 +86,10 @@ if __name__ == "__main__":
     current_dir = Path(__file__).parent
 
     pdf_path = current_dir / "pdflatex-4-pages.pdf"
+    table_path = current_dir / "sample-tables.pdf"
 
-    testing_pdf_latex = process_pdf(str(pdf_path))
+    # testing_minimal_document = process_pdf(r"core\parsers\minimal-document.pdf")
+    testing_pdf_latex = process_pdf(str(table_path))
     
     # In thử chunk đầu tiên ra xem
     # print(testing_minimal_document[0])

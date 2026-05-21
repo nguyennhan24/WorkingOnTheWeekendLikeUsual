@@ -68,7 +68,7 @@ sequenceDiagram
     Celery->>DB: SELECT Document WHERE id = doc_id
     Celery->>MinIO: download_file(object_key, tmp_path)
     Celery->>Pipeline: index_document_to_qdrant(tmp_path, ...)
-    Pipeline->>Parser: process_pdf(file_path)
+    Pipeline->>Parser: process_advance(file_path)
     Parser-->>Pipeline: chunks [{text, metadata}, ...]
     Pipeline->>Qdrant: embed_and_insert(chunks, metadata)
     Qdrant->>Qdrant: SentenceTransformer.encode() → vectors
@@ -193,7 +193,7 @@ app = FastAPI(lifespan=lifespan)
 **File:** [document_pipeline.py](file:///d:/Code/GitHub/WorkingOnTheWeekendLikeUsual/backend/app/services/document_pipeline.py#L8-L16)
 
 ```python
-chunks = process_pdf(file_path)
+chunks = process_advance(file_path)
 texts = [item["text"] for item in chunks if item.get("text")]  # Lọc bỏ chunk rỗng
 metadata = []
 for item in chunks:     # ← Không lọc, lấy ALL chunks
@@ -261,7 +261,7 @@ from app.config import settings    # core → app
 from app.config import settings    # core → app
 
 # app/services/document_pipeline.py
-from core.parsers.pdf_parser import process_pdf   # app → core
+from core.parsers.pdf_parser import process_pdf, process_advance   # app → core
 ```
 
 `core` (infrastructure layer) import ngược lên `app` (application layer) để lấy `settings`. Đây là **vi phạm Dependency Inversion** và tạo circular dependency. `core` nên là independent, nhận config qua constructor parameters.
@@ -314,7 +314,7 @@ Chỉ check `size == 0` nhưng không có upper limit. User có thể upload fil
 #### 3.16. Không validate file type
 **File:** [documents.py](file:///d:/Code/GitHub/WorkingOnTheWeekendLikeUsual/backend/app/api/documents.py#L46)
 
-Endpoint nhận mọi loại file, nhưng pipeline chỉ xử lý PDF (gọi `process_pdf`). Upload file `.xlsx` hay `.docx` sẽ qua được upload nhưng Celery task sẽ lỗi ở bước parse.
+Endpoint nhận mọi loại file, nhưng pipeline chỉ xử lý PDF (gọi `process_advance`). Upload file `.xlsx` hay `.docx` sẽ qua được upload nhưng Celery task sẽ lỗi ở bước parse.
 
 ---
 
