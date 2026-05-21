@@ -4,105 +4,80 @@ from pathlib import Path
 from unstructured_client import UnstructuredClient
 from unstructured_client.models import shared, operations
 from unstructured_client.models.errors import SDKError
-
+import re
 import os
-import json # Thêm thư viện này ở đầu file để in dictionary đẹp hơn
+import json
 
 def process_pdf(file_path: str):
     print(f"Reading file: {file_path}...")
     
     # Step 1: PARSER (extract Text + Metadata)
     loader = PyMuPDFLoader(file_path)
-    # load() function will automatically extract text and store page number in metadata
     pages = loader.load() 
     print(f"Found {len(pages)} pages.")
 
+    # Step 2: Preserve structure by normalizing whitespace
+    for page in pages:
+        # Preserve paragraph breaks but normalize multiple spaces
+        text = page.page_content
+        # Replace multiple newlines with double newline (preserve paragraphs)
+        text = re.sub(r'\n{3,}', '\n\n', text)
+        # Replace tabs with spaces
+        text = text.replace('\t', '  ')
+        # Preserve bullet points and numbered lists
+        text = re.sub(r'(\n\s*[-•*])', '\n-', text)
+        text = re.sub(r'(\n\s*\d+\.)', '\n1.', text)
+        page.page_content = text
 
-    # Step 2: CHUNKER (chunk text)
+    # Step 3: CHUNKER (chunk text with structure preservation)
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=1000,       # each chunk contains maximum 1000 char
-        chunk_overlap=200,     # keep 200 characters of overlap between chunks to maintain context
-        separators=["\n\n", "\n", ".", " ", ""] # prioritize splitting at paragraph breaks -> sentence breaks -> space
+        chunk_size=1000,
+        chunk_overlap=200,
+        # Prioritize splitting at structural boundaries
+        separators=[
+            "\n\n",      # Paragraph breaks (highest priority)
+            "\n",        # Line breaks
+            "。",        # Chinese/Japanese period
+            "。",        # Alternative Chinese period
+            "！",        # Chinese exclamation
+            "？",        # Chinese question
+            ".",         # Regular period
+            "!",         # Exclamation
+            "?",         # Question mark
+            "；",        # Chinese semicolon
+            ";",         # Semicolon
+            "，",        # Chinese comma
+            ",",         # Comma
+            " ",         # Space
+            ""           # Character level fallback
+        ]
     )
-    # Put pages into the text splitter, it will return a list of chunks with metadata (including page number)
+    
     chunks = text_splitter.split_documents(pages)
     
-    # Step 3: format output
+    # Step 4: Format output with preserved structure
     final_output = []
     for i, chunk in enumerate(chunks):
+        text = chunk.page_content.strip()
+        
+        # Detect if chunk contains markdown-like structure
+        has_heading = bool(re.search(r'^#+\s', text, re.MULTILINE))
+        has_list = bool(re.search(r'^\s*[-•*]\s', text, re.MULTILINE))
+        has_code = bool(re.search(r'`+', text))
+        
         final_output.append({
             "chunk_id": i + 1,
-            "text": chunk.page_content,
+            "text": text,
             "metadata": {
                 "source_file": file_path,
-                "page_number": chunk.metadata.get("page", 0) + 1 # PyMuPDF counts from 0
+                "page_number": chunk.metadata.get("page", 0) + 1,  # PyMuPDF counts from 0
+                "has_heading": has_heading,
+                "has_list": has_list,
+                "has_code": has_code,
             }
         })
         
-    print(f"Chunk into {len(final_output)} chunks.")
-    return final_output
-
-def process_advance(file_path: str):
-    print(f"Reading file with Unstructured API (Advanced Mode): {file_path}...")
-    
-    # 1. Khai báo thông tin API (Thay bằng Key và URL của bro)
-    client = UnstructuredClient(
-        # ĐIỀN API KEY VÀ URL VÀO ĐÂY, HOẶC SỬ DỤNG BIẾN MÔI TRƯỜNG ĐỂ BẢO MẬT
-        api_key_auth="DHJaFUFOan0XvOyU9YGlQJSN0gyVhD",
-        server_url="https://api.unstructuredapp.io/general/v0/general",
-    )
-    
-    final_output = []
-    
-    # 2. Gọi API Bóc tách và Chunking tự động trên server
-    with open(file_path, "rb") as f:
-        # TẠO THAM SỐ (Đổi tên thành params)
-        params = shared.PartitionParameters(
-            files=shared.Files(
-                content=f.read(),
-                file_name=file_path,
-            ),
-            strategy=shared.Strategy.HI_RES, 
-            chunking_strategy="by_title",    
-            max_characters=1000,             
-        )
-        
-        # CÁI HỘP ĐÓNG GÓI CHỮA LỖI Ở ĐÂY:
-        req = operations.PartitionRequest(
-            partition_parameters=params
-        )
-
-        try:
-            # Gọi API y như cũ
-            res = client.general.partition(request=req)
-            elements = res.elements
-        except SDKError as e:
-            print(f"API error: {e}")
-            return []
-
-    # 3. Format lại Output Y HỆT HÀM CŨ để hệ thống không bị gãy
-    for i, el in enumerate(elements):
-        # Mặc định lấy text thường
-        content = el.get("text", "")
-        
-        # Nếu phần tử này là Bảng (Table), ưu tiên lấy mã HTML để LLM dóng cột/hàng cho chuẩn
-        if el.get("type") == "Table":
-            html_content = el.get("metadata", {}).get("text_as_html")
-            if html_content:
-                content = html_content 
-
-        # Đóng gói y hệt cấu trúc cũ
-        final_output.append({
-            "chunk_id": i + 1,
-            "text": content,
-            "metadata": {
-                "source_file": file_path,
-                # Lấy số trang từ metadata của API, nếu không có thì để mặc định 1
-                "page_number": el.get("metadata", {}).get("page_number", 1) 
-            }
-        })
-        
-    print(f"Advanced Chunking into {len(final_output)} chunks.")
+    print(f"Chunked into {len(final_output)} chunks with structure preservation.")
     return final_output
 
 # TESTING

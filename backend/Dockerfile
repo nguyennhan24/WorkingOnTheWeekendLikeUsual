@@ -1,19 +1,40 @@
-# 1. Mua xe tải nền Linux đã cài sẵn Python 3.13.9 (bản slim siêu nhẹ)
-FROM python:3.13.9-slim
+# ============================================
+# Stage 1: Cài dependencies (cache layer nặng)
+# ============================================
+FROM python:3.13.9-slim AS deps
 
-# 2. Quy định phòng bếp làm việc ở bên trong xe là thư mục /app
 WORKDIR /app
 
-# 3. Dán danh sách đi chợ lên tường phòng bếp
+# Cài system dependencies cần cho psycopg2-binary, PyMuPDF
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends gcc libpq-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy requirements trước — layer này chỉ rebuild khi requirements.txt thay đổi
 COPY requirements.txt .
 
-# 4. Sai nhân viên đi mua đồ theo danh sách (không giữ lại rác nilon để xe nhẹ hơn)
-RUN pip install --no-cache-dir -r requirements.txt
+# Ép cài PyTorch bản CPU (nhẹ hơn bản CUDA ~2GB)
+RUN pip install --no-cache-dir --prefix=/install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 
-# 5. Bê toàn bộ nồi niêu xoong chảo (code của bạn) vào trong bếp
+# ============================================
+# Stage 2: Image chạy thực tế (nhẹ hơn)
+# ============================================
+FROM python:3.13.9-slim AS runtime
+
+WORKDIR /app
+
+# Cài runtime libs (không cần gcc nữa)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends libpq5 && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy dependencies đã cài từ stage 1
+COPY --from=deps /install /usr/local
+
+# Copy source code
 COPY . .
 
 RUN mkdir -p /app/temp_uploads
 
-# 6. Mệnh lệnh cuối cùng khi xe tải lăn bánh: Bật bếp (chạy API)
+# Mặc định chạy API server
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

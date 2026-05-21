@@ -1,7 +1,7 @@
 services:
   # 1. Kho lưu trữ vật lý (Của Nhân)
   minio:
-    image: minio/minio:latest
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
     container_name: rag_minio
     ports:
       - "9000:9000" # Cổng API
@@ -12,16 +12,18 @@ services:
     command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
+    mem_limit: 512m
 
   # 2. Cơ sở dữ liệu Vector (Của Trung)
   qdrant:
-    image: qdrant/qdrant:latest
+    image: qdrant/qdrant:v1.14.1
     container_name: rag_qdrant
     ports:
       - "6333:6333" # Cổng gọi API REST
       - "6334:6334" # Cổng gọi gRPC (nhanh hơn)
     volumes:
       - qdrant_data:/qdrant/storage
+    mem_limit: 512m
 
   # 3. Cơ sở dữ liệu Quan hệ (Dành cho Sprint 3 - Auth/Lịch sử)
   postgres:
@@ -35,32 +37,43 @@ services:
       - POSTGRES_DB=rag_database
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    mem_limit: 256m
 
   # 4. Bộ đệm & Hàng đợi Celery (Của Dũng)
   redis:
-    image: redis:alpine
+    image: redis:7-alpine
     container_name: rag_redis
     ports:
       - "6379:6379"
     volumes:
       - redis_data:/data
+    mem_limit: 64m
+
+  # pgAdmin — chỉ bật khi cần: docker compose --profile tools up -d
   pgadmin:
-      image: dpage/pgadmin4
-      container_name: rag_pgadmin
-      ports:
+    image: dpage/pgadmin4:9.4
+    container_name: rag_pgadmin
+    profiles: ["tools"]
+    ports:
       - "5050:80"
-      environment:
-        PGADMIN_DEFAULT_EMAIL: admin@admin.com
-        PGADMIN_DEFAULT_PASSWORD: admin123
-  # 5. (Backend API của team)
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    mem_limit: 256m
+
+  # 5. Backend API của team — build 1 lần, dùng chung cho api + worker
   api:
-    build: 
-      context: ./backend # Trỏ vào thư mục chứa Dockerfile đêm qua bro viết
+    build:
+      context: ./backend
+    image: rag_backend:latest # Đặt tên image để worker dùng lại
     container_name: rag_api
     ports:
       - "8000:8000"
     volumes:
       - upload_temp:/app/temp_uploads
+      - hf_cache:/root/.cache/huggingface
     depends_on:
       - redis
       - qdrant
@@ -81,16 +94,20 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - USE_CELERY=true
       - DOCUMENT_PROCESSING_MODE=celery
+    mem_limit: 2g
 
-  # 6. Celery worker — xử lý PDF → vector (bắt buộc cho RAG)
+  # 6. Celery worker — dùng chung image với api, Compose chỉ build 1 lần
   worker:
     build:
       context: ./backend
+    image: rag_backend:latest # Cùng tên image với api → Compose chỉ build 1 lần
     container_name: rag_worker
-    command: celery -A app.worker.celery_app worker --loglevel=info
+    command: celery -A app.worker:celery_app worker --loglevel=info --concurrency=8 --pool=threads
     volumes:
       - upload_temp:/app/temp_uploads
+      - hf_cache:/root/.cache/huggingface
     depends_on:
+      - api # Đảm bảo image đã được build xong
       - redis
       - qdrant
       - postgres
@@ -108,8 +125,10 @@ services:
       - REDIS_URL=redis://redis:6379/0
       - USE_CELERY=true
       - UPLOAD_DIR=/app/temp_uploads
+    mem_limit: 2g
+
   nginx:
-    image: nginx:latest
+    image: nginx:1.27-alpine
     container_name: rag_nginx
     ports:
       - "80:80" # Mở cổng 80 chuẩn web
@@ -119,6 +138,8 @@ services:
       - api
       - minio
     restart: always
+    mem_limit: 32m
+
 # Khai báo ổ cứng ảo để không mất dữ liệu khi tắt máy
 volumes:
   minio_data:
@@ -126,3 +147,5 @@ volumes:
   postgres_data:
   redis_data:
   upload_temp:
+  hf_cache:
+  pgadmin_data:

@@ -17,5 +17,8 @@
   "bugs": {
     "url": "https://github.com/nguyennhan24/WorkingOnTheWeekendLikeUsual/issues"
   },
-  "homepage": "https://github.com/nguyennhan24/WorkingOnTheWeekendLikeUsual#readme"
+  "homepage": "https://github.com/nguyennhan24/WorkingOnTheWeekendLikeUsual#readme",
+  "dependencies": {
+    "react-markdown": "^10.1.0"
+  }
 }

@@ -18,6 +18,10 @@ export const authService = {
       return mockLoginAPI(payload.email, payload.password);
     }
 
-    return apiClient.post('/auth/login', payload);
+    const response = await apiClient.post('/auth/login', payload);
+    return {
+      token: response.access_token,
+      user: response.user,
+    };
   },
 };
