@@ -24,8 +24,15 @@ apiClient.interceptors.response.use(
   (response) => response.data,
   (error: AxiosError) => {
     if (error.response?.status === 401) {
-      useAuthStore.getState().logout();
-      window.location.href = '/login';
+      // Don't logout/redirect if we're on auth pages or calling auth endpoints
+      const url = error.config?.url || '';
+      const isAuthEndpoint = url.includes('/auth/login') || url.includes('/auth/register');
+      const isOnAuthPage = window.location.pathname === '/login' || window.location.pathname === '/register';
+      
+      if (!isAuthEndpoint && !isOnAuthPage) {
+        useAuthStore.getState().logout();
+        window.location.href = '/login';
+      }
     }
     return Promise.reject(error);
   }
