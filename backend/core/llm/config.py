@@ -7,7 +7,7 @@ class LLMConfig(BaseModel):
     """LLM configuration with validation."""
 
     provider: str = "gemini"
-    model: str = "gemini-2.5-flash-lite"
+    model: str = "gemini-2.5-flash"
 
     @field_validator("provider")
     @classmethod

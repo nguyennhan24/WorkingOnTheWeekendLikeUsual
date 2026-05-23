@@ -18,8 +18,17 @@ class User(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     preferred_llm_provider = Column(String, default="gemini")
     preferred_llm_model = Column(String, default="gemini-2.5-flash-lite")
+    tokens_used = Column(Integer, default=0)
 
-    documents = relationship("DocumentRecord", back_populates="owner")
+    documents = relationship("DocumentRecord", back_populates="owner", cascade="all, delete-orphan")
+    chat_threads = relationship("ChatThread", back_populates="user", cascade="all, delete-orphan")
+
+class ModelTokenUsage(Base):
+    __tablename__ = "model_token_usage"
+
+    model_name = Column(String, primary_key=True, index=True)
+    tokens_used = Column(Integer, default=0)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 class DocumentRecord(Base):
     __tablename__ = "documents"
@@ -43,4 +52,4 @@ class ChatThread(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    # Note: user relation not explicitly needed on both sides right now, but keeping simple
+    user = relationship("User", back_populates="chat_threads")

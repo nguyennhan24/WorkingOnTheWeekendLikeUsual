@@ -115,6 +115,26 @@ class QdrantManager:
         except Exception as e:
             print(f"Error in deleting: {e}")
 
+    def get_stats(self):
+        try:
+            collections = self.client.get_collections().collections
+            total_collections = len(collections)
+            total_vectors = 0
+            for col in collections:
+                info = self.client.get_collection(col.name)
+                total_vectors += info.points_count
+            return {
+                "total_vectors": total_vectors,
+                "total_collections": total_collections,
+                "status": "Online"
+            }
+        except Exception:
+            return {
+                "total_vectors": 0,
+                "total_collections": 0,
+                "status": "Offline"
+            }
+
 # Lazy singleton — chỉ tạo instance khi gọi get_qdrant(), không tạo khi import module
 _qdrant_db = None
 
