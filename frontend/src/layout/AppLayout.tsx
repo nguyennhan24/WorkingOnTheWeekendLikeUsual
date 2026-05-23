@@ -12,7 +12,6 @@ import {
   Search,
   Bell,
   Info,
-  Moon,
   Menu,
   ChevronDown,
   ChevronRight,
@@ -27,6 +26,7 @@ interface AppLayoutProps {
   children?: React.ReactNode;
   sessions?: ChatSession[];
   onNewChat?: () => void;
+  onDeleteChat?: (id: string) => void;
 }
 
 export const AppLayout = ({
@@ -39,6 +39,21 @@ export const AppLayout = ({
   const [isProfileOpen, setIsProfileOpen] = useState(false); // Đã chèn State quản lý Modal
 
   const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  const getInitials = (name?: string) => {
+    if (!name) return "U";
+    return name.substring(0, 2).toUpperCase();
+  };
+
+  const isAdmin = user?.role === "admin";
+
   return (
     // Nền tổng đổi thành Đen tuyền (bg-black)
     <div className="flex h-screen w-full overflow-hidden bg-black font-sans text-white">
@@ -93,10 +108,10 @@ export const AppLayout = ({
                 </div>
               ) : (
                 sessions?.map((session) => (
-                  <button
+                  <div
                     key={session.id}
                     onClick={() => navigate(`/chat?id=${session.id}`)}
-                    className="group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-zinc-400 hover:bg-zinc-900/80 hover:text-zinc-100 transition-all duration-200 text-left overflow-hidden"
+                    className="group relative flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-zinc-400 hover:bg-zinc-900/80 hover:text-zinc-100 transition-all duration-200 text-left overflow-hidden cursor-pointer"
                   >
                     {/* Indicator Line: Vạch kẻ dọc hiện ra mượt mà bên trái khi hover */}
                     <div className="absolute left-0 top-1/2 -translate-y-1/2 h-0 w-1 bg-blue-500 rounded-r-full opacity-0 group-hover:h-3/5 group-hover:opacity-100 transition-all duration-300 ease-out" />
@@ -110,7 +125,21 @@ export const AppLayout = ({
                         {session.title}
                       </span>
                     </div>
-                  </button>
+
+                    {/* Nút Xóa (Trash) */}
+                    {onDeleteChat && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSessionToDelete(session);
+                        }}
+                        className="opacity-0 group-hover:opacity-100 p-1.5 text-zinc-500 hover:text-red-400 hover:bg-red-400/10 rounded-md transition-all"
+                        title="Xóa đoạn chat này"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 ))
               )}
             </div>
@@ -187,7 +216,7 @@ export const AppLayout = ({
 
       {/* ================= HEADER & MAIN CONTENT ================= */}
       <div className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-24 items-center justify-between px-6 lg:px-10 shrink-0">
+        <header className="flex h-24 items-center justify-between px-6 lg:px-10 shrink-0 relative">
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2 text-sm text-gray-400">
               <button

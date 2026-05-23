@@ -10,9 +10,12 @@ import {
   CircleDashed, 
   Plus, 
   File, 
-  X 
+  X,
+  ChevronDown,
+  Cpu
 } from 'lucide-react';
 import { chatService } from '../../services/chatService';
+import apiClient from '../../services/apiClient';
 
 export type Role = 'user' | 'assistant';
 
@@ -25,12 +28,6 @@ export interface Message {
   isMarkdown?: boolean;
 }
 
-interface AttachedFile {
-  id: string;
-  name: string;
-  type: string;
-}
-
 export default function ChatWindow() {
   const navigate = useNavigate();
   
@@ -40,8 +37,14 @@ export default function ChatWindow() {
   const [streamingContent, setStreamingContent] = useState('');
   const [streamingMessageId, setStreamingMessageId] = useState<string>('');
   
+  const [availableModels, setAvailableModels] = useState<Record<string, string[]>>({});
+  const [selectedModel, setSelectedModel] = useState<string>('gemini-2.5-flash');
+  const [selectedProvider, setSelectedProvider] = useState<string>('gemini');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  
   const location = useLocation();
-  const sessionId = new URLSearchParams(location.search).get('id') || 'default';
+  const urlId = new URLSearchParams(location.search).get('id');
+  const [sessionId] = useState(urlId || crypto.randomUUID());
  
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -50,7 +53,8 @@ export default function ChatWindow() {
   }, [messages, isLoading, streamingContent]);
 
   useEffect(() => {
-    async function loadHistory() {
+    async function init() {
+      // 1. Fetch chat history
       try {
         const history = await chatService.fetchChatHistory(sessionId);
         const mappedHistory: Message[] = history.map((item) => ({
@@ -64,10 +68,38 @@ export default function ChatWindow() {
       } catch (err) {
         console.error('Không thể tải lịch sử chat:', err);
       }
+      
+      // 2. Fetch available models and user preferences
+      try {
+        const [modelsData, prefsData] = await Promise.all([
+          apiClient.get('/models/available') as Promise<Record<string, string[]>>,
+          apiClient.get('/users/preferences/llm').catch(() => null) as Promise<{provider: string, model: string} | null>
+        ]);
+        
+        setAvailableModels(modelsData);
+        
+        if (prefsData && prefsData.model) {
+          setSelectedModel(prefsData.model);
+          setSelectedProvider(prefsData.provider || 'gemini');
+        }
+      } catch(err) {
+        console.error('Lỗi khi lấy thông tin model:', err);
+      }
     }
 
-    loadHistory();
+    init();
   }, [sessionId]);
+
+  const handleSelectModel = async (provider: string, model: string) => {
+    setSelectedProvider(provider);
+    setSelectedModel(model);
+    setIsDropdownOpen(false);
+    try {
+      await apiClient.post('/users/preferences/llm', { provider, model });
+    } catch(err) {
+      console.error("Không thể lưu cấu hình LLM", err);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -193,7 +225,7 @@ export default function ChatWindow() {
     <div className="flex flex-col h-full max-h-[85vh] w-full max-w-4xl mx-auto bg-[#0a0a0a] text-zinc-100 rounded-2xl border border-white/10 shadow-2xl relative overflow-hidden mt-6">
       
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0a0a0a] shrink-0 z-10">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-white/5 bg-[#0a0a0a] shrink-0 z-10 relative">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate('/')} className="text-zinc-500 hover:text-white transition-colors">
             <ArrowLeft className="h-5 w-5" />
@@ -202,9 +234,48 @@ export default function ChatWindow() {
              <h2 className="font-semibold text-sm">AI Knowledge Assistant</h2>
           </div>
         </div>
-        <div className="text-xs text-emerald-500 flex items-center gap-1.5 font-mono">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          RAG Engine Ready
+        
+        <div className="flex items-center gap-4 relative">
+          {/* Model Selector */}
+          <div className="relative">
+            <button 
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-900 border border-white/10 rounded-lg text-xs font-medium hover:bg-zinc-800 transition-colors"
+            >
+              <Cpu className="w-3.5 h-3.5 text-zinc-400" />
+              <span>{selectedModel}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-500 ml-1" />
+            </button>
+            
+            {isDropdownOpen && (
+              <div className="absolute right-0 top-full mt-2 w-56 bg-[#111] border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50">
+                <div className="px-3 py-2 border-b border-white/5 bg-black/50">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Models</span>
+                </div>
+                <div className="max-h-60 overflow-y-auto">
+                  {Object.entries(availableModels).map(([provider, models]) => (
+                    <div key={provider}>
+                      {models.map(model => (
+                        <button
+                          key={model}
+                          onClick={() => handleSelectModel(provider, model)}
+                          className="w-full text-left px-4 py-2.5 text-xs text-zinc-300 hover:bg-white/5 hover:text-white transition-colors flex items-center justify-between group"
+                        >
+                          <span className="truncate pr-2">{model}</span>
+                          {selectedModel === model && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          
+          <div className="text-xs text-emerald-500 flex items-center gap-1.5 font-mono">
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            RAG Engine Ready
+          </div>
         </div>
       </div>
 

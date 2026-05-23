@@ -5,10 +5,10 @@ from pydantic import BaseModel
 # Import đường dẫn CHUẨN dựa trên ảnh của bạn
 from core.deps import get_current_user
 from core.security import get_password_hash
-from app.db import get_db  # (Hoặc from app.main import get_db tùy nơi chứa hàm này)
+from app.db import get_db
 from app.models import User
 
-router = APIRouter(prefix="/admin/users", tags=["Admin User Management"])
+router = APIRouter(prefix="/api/v1/admin/users", tags=["Admin User Management"])
 
 # Khai báo cấu trúc dữ liệu người dùng gửi lên khi tạo User
 class UserCreate(BaseModel):
@@ -47,11 +47,22 @@ def create_user(user_data: UserCreate, db: Session = Depends(get_db), current_us
 
 @router.delete("/{user_id}")
 def delete_user(user_id: str, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """Xóa user (Lưu ý user_id giờ là kiểu str/UUID)"""
+    """Xóa user (Chỉ Admin, không thể xóa chính mình)"""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới có quyền xóa user")
+    
+    if current_user.id == user_id:
+        raise HTTPException(status_code=400, detail="Không thể xóa chính tài khoản của bạn")
+    
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(status_code=404, detail="Không tìm thấy user")
-        
+    
+    # Xóa tất cả dữ liệu liên quan trước khi xóa user (tránh lỗi FK constraint)
+    from app.models import ChatThread, DocumentRecord
+    db.query(ChatThread).filter(ChatThread.user_id == user_id).delete()
+    db.query(DocumentRecord).filter(DocumentRecord.owner_id == user_id).delete()
+    
     db.delete(user)
     db.commit()
     return {"message": f"Đã xóa thành công user {user.username}"}

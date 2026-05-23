@@ -7,6 +7,12 @@ export interface LoginPayload {
   password: string;
 }
 
+export interface RegisterPayload {
+  username: string;
+  email: string;
+  password: string;
+}
+
 export interface LoginResponse {
   token: string;
   user: User;
@@ -19,6 +25,14 @@ export const authService = {
     }
 
     const response = await apiClient.post('/auth/login', payload);
+    return {
+      token: response.access_token,
+      user: response.user,
+    };
+  },
+  register: async (payload: RegisterPayload): Promise<LoginResponse> => {
+    // Nếu dùng mock, ta có thể tự fake hoặc bỏ qua vì đây là tính năng mới
+    const response = await apiClient.post('/auth/register', payload);
     return {
       token: response.access_token,
       user: response.user,

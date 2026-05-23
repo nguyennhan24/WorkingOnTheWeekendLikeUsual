@@ -8,7 +8,6 @@ import ChatPage from "./features/chat/chatpage";
 import ChatDashboard, { ChatSession } from "./features/chat/chatdashboard";
 import FoundersPage from "./page/admin/founder";
 import SubscriptionPage from "./page/admin/subscriptionpage";
-import KnowledgeBase from "./pages/user/KnowledgeBase";
 import { useAuthStore } from "./store/useAuthStore";
 import { chatService } from "./services/chatService";
 import { ToastProvider, ToastViewport } from "./component/common/Toast/Toast";
@@ -46,15 +45,35 @@ export default function App() {
     setChatSessions([newSession, ...chatSessions]);
   };
 
+  const handleDeleteChat = async (id: string) => {
+    try {
+      await chatService.deleteChatSession(id);
+    } catch (err: any) {
+      // Nếu là 404 (Not Found) tức là chat chưa từng được lưu ở backend (chưa gửi tin nhắn nào)
+      // thì chúng ta cứ bỏ qua lỗi và xóa nó khỏi UI.
+      if (err?.response?.status !== 404) {
+        console.error("Lỗi khi xóa cuộc trò chuyện", err);
+        return; // Không xóa khỏi UI nếu là lỗi hệ thống thật sự
+      }
+    }
+    // Xóa khỏi UI dù thành công hay 404
+    setChatSessions((prev) => prev.filter((s) => s.id !== id));
+  };
+
   return (
     <ToastProvider swipeDirection="right">
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
 
         <Route
           element={
             <ProtectedRoute>
-              <AppLayout sessions={chatSessions} onNewChat={handleNewChat} />
+              <AppLayout
+                sessions={chatSessions}
+                onNewChat={handleNewChat}
+                onDeleteChat={handleDeleteChat}
+              />
             </ProtectedRoute>
           }
         >
