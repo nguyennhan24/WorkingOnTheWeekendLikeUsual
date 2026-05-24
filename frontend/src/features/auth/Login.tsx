@@ -1,92 +1,58 @@
 // src/features/auth/Login.tsx
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
 import { authService } from "../../services/authService";
 import { Button } from "../../component/common/Button/Button";
 import { Input } from "../../component/common/Input/Input";
-import { Zap } from "lucide-react";
 
 export function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  // 1. Trạng thái giao diện
+  const [email, setEmail] = useState("admin@example.com"); // Điền sẵn để test với account admin mặc định
+  const [password, setPassword] = useState("admin123");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  // 2. Kéo vũ khí từ Zustand và React Router ra
   const login = useAuthStore((state) => state.login);
   const navigate = useNavigate();
 
+  // 3. Xử lý khi bấm nút Đăng nhập
   const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+    e.preventDefault(); // Chặn hành vi tải lại trang của Form
     setIsLoading(true);
     setError("");
     
     try {
       const data = await authService.login({ email, password });
       login(data.token, data.user);
-      navigate('/');
+      navigate('/admin');
     } catch (err: any) {
-      setError(err.message || "Đăng nhập thất bại");
+      setError(err.message);
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[120px]" />
-      <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[120px]" />
-
-      <form 
-        onSubmit={handleLogin} 
-        className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl"
-      >
-        <div className="flex justify-center mb-6">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-black">
-            <Zap className="h-7 w-7 fill-current" />
-          </div>
-        </div>
-        <h2 className="mb-2 text-center text-3xl font-bold text-white tracking-tight">Chào Mừng Trở Lại</h2>
-        <p className="mb-8 text-center text-sm text-gray-400">Đăng nhập vào hệ thống RAG</p>
+    <div className="flex min-h-screen items-center justify-center bg-slate-100">
+      <form onSubmit={handleLogin} className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-lg">
+        <h2 className="mb-6 text-center text-2xl font-bold text-slate-800">Hệ Thống RAG</h2>
         
-        {error && <p className="mb-6 text-center text-sm font-medium text-red-400 bg-red-400/10 py-2 rounded-lg">{error}</p>}
+        {error && <p className="mb-4 text-center text-sm font-medium text-red-500">{error}</p>}
         
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-300">Email hoặc Username</label>
-            <Input 
-              value={email} 
-              onChange={(e) => setEmail(e.target.value)} 
-              className="bg-black/50 border-white/10 text-white focus:border-blue-500/50 focus:ring-blue-500/20"
-              placeholder="name@example.com"
-            />
+            <label className="mb-1 block text-sm font-medium text-slate-700">Email quản trị</label>
+            <Input value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-medium text-gray-300">Mật khẩu</label>
-            <Input 
-              type="password" 
-              value={password} 
-              onChange={(e) => setPassword(e.target.value)} 
-              className="bg-black/50 border-white/10 text-white focus:border-blue-500/50 focus:ring-blue-500/20"
-              placeholder="••••••••"
-            />
+            <label className="mb-1 block text-sm font-medium text-slate-700">Mật khẩu</label>
+            <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
           </div>
-          <Button 
-            type="submit" 
-            variant="primary" 
-            className="w-full mt-2 py-6 text-base font-semibold bg-white text-black hover:bg-gray-200 transition-all rounded-xl" 
-            isLoading={isLoading}
-          >
-            Đăng Nhập
+          <Button type="submit" variant="primary" className="w-full" isLoading={isLoading}>
+            Đăng nhập
           </Button>
-
-          <p className="text-center text-sm text-gray-400 mt-6">
-            Chưa có tài khoản?{' '}
-            <Link to="/register" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
-              Đăng ký ngay
-            </Link>
-          </p>
         </div>
       </form>
     </div>

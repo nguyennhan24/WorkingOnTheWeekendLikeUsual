@@ -6,10 +6,10 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 
 AVAILABLE_MODELS = {
     "gemini": [
-        "gemini-2.5-flash",       # Strongest free-tier model (default)
-        "gemini-2.5-flash-lite",  # Lightweight version of 2.5-flash
-        "gemini-2.0-flash",       # Fast, balanced
-        "gemini-2.0-flash-lite",  # Lightest 2.0 model
+        "gemini-2.5-flash",      # Latest, highest capability
+        "gemini-2.5-flash-lite", # Lightweight version of 2.5-flash (default)
+        "gemini-2.0-flash",      # Fast, balanced
+        "gemini-2.0-flash-lite", # Lightest 2.0 model
     ]
 }
 
@@ -19,7 +19,7 @@ def get_available_models() -> Dict[str, List[str]]:
     return AVAILABLE_MODELS.copy()
 
 
-def create_llm(provider: str = "gemini", model: str = "gemini-2.5-flash", **kwargs) -> BaseChatModel:
+def create_llm(provider: str = "gemini", model: str = "gemini-2.5-flash-lite", **kwargs) -> BaseChatModel:
     """Factory method to create LLM instance based on provider.
 
     Args:
