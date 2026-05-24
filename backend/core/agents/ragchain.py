@@ -5,12 +5,11 @@ from dotenv import load_dotenv
 from langchain_core.messages import BaseMessage, HumanMessage
 from langchain_core.tools import StructuredTool
 from langchain_core.language_models import BaseChatModel
-from langgraph.prebuilt import create_react_agent
+from langchain.agents import create_agent
 from core.llm.factory import create_llm
-import os
-from dotenv import load_dotenv
 
 load_dotenv()
+
 
 def get_llm(provider: str = None, model: str = None) -> BaseChatModel:
     """Get LLM instance from factory.
@@ -20,8 +19,9 @@ def get_llm(provider: str = None, model: str = None) -> BaseChatModel:
         model: Model name (default: from env DEFAULT_LLM_MODEL)
     """
     provider = provider or os.getenv("DEFAULT_LLM_PROVIDER", "gemini")
-    model = model or os.getenv("DEFAULT_LLM_MODEL", "gemini-2.5-flash")
+    model = model or os.getenv("DEFAULT_LLM_MODEL", "gemini-2.5-flash-lite")
     return create_llm(provider, model)
+
 
 SYSTEM_PROMPT = """Bạn là trợ lý AI thông minh trong ứng dụng hỏi đáp tài liệu.
 
@@ -30,11 +30,8 @@ Quy tắc quan trọng:
 2. Nếu câu hỏi yêu cầu thông tin cụ thể (ví dụ: giải thích, tóm tắt, tìm số liệu, "theo tài liệu"), hãy LUÔN gọi công cụ `search_documents` trước khi trả lời.
 3. Nếu người dùng chỉ chào hỏi bình thường (hi, hello, khỏe không), hãy trả lời thân thiện, giới thiệu bạn có thể giúp hỏi đáp tài liệu và KHÔNG gọi công cụ tìm kiếm.
 4. Trả lời bằng tiếng Việt, rõ ràng, tự nhiên.
-5. Nếu công cụ tìm kiếm trả về thông tin không khớp hoàn toàn với câu hỏi (ví dụ hỏi "phần 1" nhưng kết quả là đoạn khác), ĐỪNG từ chối trả lời. Hãy nói "Tôi không tìm thấy thông tin chính xác về [câu hỏi], nhưng tài liệu có đề cập đến..." và tóm tắt nội dung bạn tìm được.
+5. Nếu công cụ tìm kiếm không trả về thông tin phù hợp, hãy thông báo rõ ràng là "Tài liệu hiện tại không đủ thông tin để trả lời câu hỏi này."
 6. KHÔNG bịa thêm dữ kiện ngoài tài liệu tìm được.
-7. LUÔN LUÔN liệt kê danh sách các tài liệu tham khảo ở CÚI CÙNG của câu trả lời dưới dạng:
-   ### Nguồn tham khảo:
-   - [Tên tài liệu] (Trang X)
 
 Định dạng trả lời (sử dụng Markdown):
 - Dùng **text** cho in đậm, *text* cho in nghiêng
@@ -45,7 +42,8 @@ Quy tắc quan trọng:
 - Dùng | | cho bảng khi cần so sánh thông tin
 """
 
-def create_rag_agent(search_func: Callable[[str], str], provider: str = "gemini", model: str = "gemini-2.5-flash"):
+
+def create_rag_agent(search_func: Callable[[str], str], provider: str = "gemini", model: str = "gemini-2.5-flash-lite"):
     """Create RAG agent with specified LLM provider and model.
 
     Args:
@@ -60,10 +58,10 @@ def create_rag_agent(search_func: Callable[[str], str], provider: str = "gemini"
     )
 
     llm = get_llm(provider, model)
-    return create_react_agent(
+    return create_agent(
         llm,
         tools=[search_documents],
-        prompt=SYSTEM_PROMPT
+        system_prompt=SYSTEM_PROMPT
     )
 
 
@@ -75,21 +73,10 @@ async def stream_agent_answer(
 
     messages = list(chat_history) + [HumanMessage(content=question)]
 
-    # Using standard LangGraph streaming
+    # astream_events allows us to stream token by token even from inside a tool-calling agent
     async for event in agent.astream_events({"messages": messages}, version="v2"):
         kind = event["event"]
         if kind == "on_chat_model_stream":
             content = event["data"]["chunk"].content
-            if content:
-                if isinstance(content, str):
-                    yield content
-                elif isinstance(content, list):
-                    for item in content:
-                        if isinstance(item, dict) and "text" in item:
-                            yield item["text"]
-                        elif isinstance(item, str):
-                            yield item
-        elif kind == "on_chat_model_end":
-            output = event["data"]["output"]
-            if hasattr(output, "usage_metadata") and output.usage_metadata:
-                yield {"__token_usage": output.usage_metadata}
+            if content and isinstance(content, str):
+                yield content
