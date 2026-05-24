@@ -57,6 +57,7 @@ export const chatService = {
     sessionId: string,
     question: string,
     onToken: (token: string) => void,
+    onSources: (sources: any[]) => void,
     onComplete: (fullMessage: string) => void,
     onError: (error: string) => void
   ): Promise<void> => {
@@ -144,6 +145,10 @@ export const chatService = {
                 if (token) {
                   fullMessage += token;
                   onToken(token);
+                }
+              } else if (eventType === 'sources') {
+                if (data.sources && Array.isArray(data.sources)) {
+                  onSources(data.sources);
                 }
               } else if (eventType === 'session') {
                 console.log('[CHAT_SERVICE] Session established:', data.session_id);

@@ -40,15 +40,15 @@ export function Login() {
 
       <form 
         onSubmit={handleLogin} 
-        className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-black/10 dark:border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl"
       >
         <div className="flex justify-center mb-6">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-black">
             <Zap className="h-7 w-7 fill-current" />
           </div>
         </div>
-        <h2 className="mb-2 text-center text-3xl font-bold text-white tracking-tight">Chào Mừng Trở Lại</h2>
-        <p className="mb-8 text-center text-sm text-gray-400">Đăng nhập vào hệ thống RAG</p>
+        <h2 className="mb-2 text-center text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Chào Mừng Trở Lại</h2>
+        <p className="mb-8 text-center text-sm text-zinc-600 dark:text-zinc-500 dark:text-gray-400">Đăng nhập vào hệ thống RAG</p>
         
         {error && <p className="mb-6 text-center text-sm font-medium text-red-400 bg-red-400/10 py-2 rounded-lg">{error}</p>}
         
@@ -58,7 +58,7 @@ export function Login() {
             <Input 
               value={email} 
               onChange={(e) => setEmail(e.target.value)} 
-              className="bg-black/50 border-white/10 text-white focus:border-blue-500/50 focus:ring-blue-500/20"
+              className="bg-black/50 border-black/10 dark:border-white/10 text-zinc-900 dark:text-white focus:border-blue-500/50 focus:ring-blue-500/20"
               placeholder="name@example.com"
             />
           </div>
@@ -68,7 +68,7 @@ export function Login() {
               type="password" 
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
-              className="bg-black/50 border-white/10 text-white focus:border-blue-500/50 focus:ring-blue-500/20"
+              className="bg-black/50 border-black/10 dark:border-white/10 text-zinc-900 dark:text-white focus:border-blue-500/50 focus:ring-blue-500/20"
               placeholder="••••••••"
             />
           </div>
@@ -81,7 +81,7 @@ export function Login() {
             Đăng Nhập
           </Button>
 
-          <p className="text-center text-sm text-gray-400 mt-6">
+          <p className="text-center text-sm text-zinc-600 dark:text-zinc-500 dark:text-gray-400 mt-6">
             Chưa có tài khoản?{' '}
             <Link to="/register" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
               Đăng ký ngay

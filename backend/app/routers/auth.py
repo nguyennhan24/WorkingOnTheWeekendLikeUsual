@@ -51,6 +51,8 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
             "name": new_user.username,
             "email": new_user.email,
             "role": new_user.role,
+            "display_name": new_user.display_name,
+            "theme": new_user.theme
         }
     }
 
@@ -68,7 +70,6 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
     if not user or not verify_password(payload.password, user.hashed_password):
         raise HTTPException(status_code=401, detail="Email/username hoặc mật khẩu không đúng.")
 
-    # 3. Mật khẩu đúng -> Tạo vé JWT thật
     access_token = create_access_token(data={"sub": user.username})
     
     return {
@@ -79,5 +80,7 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
             "name": user.username,
             "email": user.email,
             "role": user.role,
+            "display_name": user.display_name,
+            "theme": user.theme
         }
     }

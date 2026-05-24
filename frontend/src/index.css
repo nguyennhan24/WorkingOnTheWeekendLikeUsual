@@ -5,6 +5,8 @@
   --font-sans: 'JetBrains Mono', monospace;
 }
 
+@custom-variant dark (&:is(.dark *));
+
 @layer base {
   /* 2. Lệnh ép toàn bộ chữ trên Web thành in đậm (Bold) */
   body {

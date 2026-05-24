@@ -37,7 +37,7 @@ const inputStyles = tv({
   base: [
     "relative block w-full appearance-none rounded-md border px-3 py-2 text-sm shadow-sm transition-all duration-200",
     "border-gray-300 text-gray-900 bg-white placeholder-gray-400",
-    "disabled:border-gray-300 disabled:bg-gray-100 disabled:text-gray-400 disabled:cursor-not-allowed",
+    "disabled:border-gray-300 disabled:bg-gray-100 disabled:text-zinc-600 dark:text-zinc-500 dark:text-gray-400 disabled:cursor-not-allowed",
     ...focusInput,
     "[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
   ],
@@ -81,7 +81,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         
         {/* Kính lúp cho ô Search */}
         {isSearch && (
-          <div className="pointer-events-none absolute bottom-0 left-3 flex h-full items-center justify-center text-gray-400">
+          <div className="pointer-events-none absolute bottom-0 left-3 flex h-full items-center justify-center text-zinc-600 dark:text-zinc-500 dark:text-gray-400">
             <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
           </div>
         )}
@@ -91,7 +91,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <div className="absolute bottom-0 right-0 flex h-full items-center justify-center px-3">
             <button
               aria-label="Change password visibility"
-              className={cx("h-fit w-fit rounded-sm text-gray-400 hover:text-gray-600 transition-all", ...focusRing)}
+              className={cx("h-fit w-fit rounded-sm text-zinc-600 dark:text-zinc-500 dark:text-gray-400 hover:text-gray-600 transition-all", ...focusRing)}
               type="button"
               onClick={() => setTypeState(typeState === "password" ? "text" : "password")}
             >

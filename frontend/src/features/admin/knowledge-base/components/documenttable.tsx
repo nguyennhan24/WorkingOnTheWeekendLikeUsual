@@ -14,7 +14,7 @@ export default function DocumentTable({ documents, onDelete }: DocumentTableProp
       case 'completed': return <span className="flex items-center gap-1.5 text-emerald-400 bg-emerald-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><CheckCircle className="w-3.5 h-3.5" /> Hoàn thành</span>;
       case 'processing': return <span className="flex items-center gap-1.5 text-blue-400 bg-blue-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Đang xử lý</span>;
       case 'failed': return <span className="flex items-center gap-1.5 text-red-400 bg-red-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><AlertCircle className="w-3.5 h-3.5" /> Lỗi</span>;
-      default: return <span className="flex items-center gap-1.5 text-gray-400 bg-gray-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><Clock className="w-3.5 h-3.5" /> Đang chờ</span>;
+      default: return <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-500 dark:text-gray-400 bg-gray-400/10 px-2.5 py-1 rounded-full text-xs font-medium"><Clock className="w-3.5 h-3.5" /> Đang chờ</span>;
     }
   };
 
@@ -28,7 +28,7 @@ export default function DocumentTable({ documents, onDelete }: DocumentTableProp
 
   return (
     <div className="flex flex-col h-full">
-      <h3 className="font-semibold mb-4 text-white text-lg border-b border-gray-800 pb-2">
+      <h3 className="font-semibold mb-4 text-zinc-900 dark:text-white text-lg border-b border-gray-800 pb-2">
         Tài liệu đã tải lên ({documents.length})
       </h3>
       
@@ -39,8 +39,8 @@ export default function DocumentTable({ documents, onDelete }: DocumentTableProp
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-gray-400">
-            <thead className="text-xs uppercase bg-[#1a1a1a] text-gray-400">
+          <table className="w-full text-left text-sm text-zinc-600 dark:text-zinc-500 dark:text-gray-400">
+            <thead className="text-xs uppercase bg-[#1a1a1a] text-zinc-600 dark:text-zinc-500 dark:text-gray-400">
               <tr>
                 <th className="px-4 py-3 rounded-tl-lg">Tên tài liệu</th>
                 <th className="px-4 py-3">Kích thước</th>

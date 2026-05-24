@@ -70,12 +70,12 @@ export function UserListPage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-white tracking-tight">Quản Lý Người Dùng</h1>
-            <p className="text-zinc-400 mt-2">Xem danh sách tài khoản và mức tiêu thụ Token.</p>
+            <h1 className="text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Quản Lý Người Dùng</h1>
+            <p className="text-zinc-600 dark:text-zinc-500 dark:text-zinc-400 mt-2">Xem danh sách tài khoản và mức tiêu thụ Token.</p>
           </div>
           <button 
             onClick={() => navigate('/admin')}
-            className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 text-zinc-900 dark:text-white rounded-lg transition-colors text-sm font-medium"
           >
             <ArrowLeft className="w-4 h-4" /> Quay lại Admin Panel
           </button>
@@ -83,19 +83,19 @@ export function UserListPage() {
 
         {/* User Table Content */}
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="bg-zinc-900/50 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden shadow-xl">
-            <div className="p-6 border-b border-white/10 flex items-center justify-between">
+          <div className="bg-zinc-100 dark:bg-zinc-900/50 backdrop-blur-md border border-black/10 dark:border-white/10 rounded-2xl overflow-hidden shadow-xl">
+            <div className="p-6 border-b border-black/10 dark:border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-white/5 rounded-lg border border-white/10">
-                  <UsersIcon className="w-5 h-5 text-white" />
+                <div className="p-2 bg-white/5 rounded-lg border border-black/10 dark:border-white/10">
+                  <UsersIcon className="w-5 h-5 text-zinc-900 dark:text-white" />
                 </div>
-                <h3 className="text-lg font-bold text-white tracking-tight">Danh Sách Người Dùng</h3>
+                <h3 className="text-lg font-bold text-zinc-900 dark:text-white tracking-tight">Danh Sách Người Dùng</h3>
               </div>
-              <span className="text-xs text-zinc-500 font-mono">{users.length} người dùng</span>
+              <span className="text-xs text-zinc-600 dark:text-zinc-500 font-mono">{users.length} người dùng</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-black/40 text-zinc-400">
+                <thead className="bg-black/40 text-zinc-600 dark:text-zinc-500 dark:text-zinc-400">
                   <tr>
                     <th className="px-6 py-4 font-semibold text-xs uppercase tracking-wider">Tên Tài Khoản</th>
                     <th className="px-6 py-4 font-semibold text-xs uppercase tracking-wider">Email</th>
@@ -107,16 +107,16 @@ export function UserListPage() {
                 <tbody className="divide-y divide-white/5">
                   {isLoading ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-8 text-center text-zinc-400">Đang tải danh sách...</td>
+                      <td colSpan={5} className="px-6 py-8 text-center text-zinc-600 dark:text-zinc-500 dark:text-zinc-400">Đang tải danh sách...</td>
                     </tr>
                   ) : users.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-6 py-8 text-center text-zinc-400">Chưa có người dùng nào.</td>
+                      <td colSpan={5} className="px-6 py-8 text-center text-zinc-600 dark:text-zinc-500 dark:text-zinc-400">Chưa có người dùng nào.</td>
                     </tr>
                   ) : users.map((user) => (
-                    <tr key={user.id} className="hover:bg-white/5 transition-colors group">
-                      <td className="px-6 py-4 font-medium text-white">{user.username}</td>
-                      <td className="px-6 py-4 text-zinc-400">{user.email}</td>
+                    <tr key={user.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors group">
+                      <td className="px-6 py-4 font-medium text-zinc-900 dark:text-white">{user.username}</td>
+                      <td className="px-6 py-4 text-zinc-600 dark:text-zinc-500 dark:text-zinc-400">{user.email}</td>
                       <td className="px-6 py-4">
                         <span className={clsx(
                           "px-2.5 py-1 text-xs font-semibold rounded-full border",
@@ -138,7 +138,7 @@ export function UserListPage() {
                             className={clsx(
                               "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all",
                               deletingId === user.id
-                                ? "bg-zinc-700 text-zinc-500 cursor-not-allowed"
+                                ? "bg-zinc-700 text-zinc-600 dark:text-zinc-500 cursor-not-allowed"
                                 : "bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 hover:border-red-500/40"
                             )}
                           >
@@ -162,28 +162,28 @@ export function UserListPage() {
       {/* Delete Confirmation Modal */}
       {confirmDeleteUser && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-zinc-900 border border-white/10 rounded-2xl shadow-2xl p-6 max-w-md w-full mx-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-zinc-100 dark:bg-zinc-900 border border-black/10 dark:border-white/10 rounded-2xl shadow-2xl p-6 max-w-md w-full mx-4 animate-in fade-in zoom-in-95 duration-200">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2 bg-red-500/10 rounded-lg">
                 <AlertTriangle className="w-5 h-5 text-red-400" />
               </div>
-              <h3 className="text-lg font-bold text-white">Xác nhận xóa</h3>
+              <h3 className="text-lg font-bold text-zinc-900 dark:text-white">Xác nhận xóa</h3>
             </div>
-            <p className="text-zinc-400 text-sm mb-6">
-              Bạn có chắc muốn xóa tài khoản <span className="text-white font-semibold">{confirmDeleteUser.username}</span> ({confirmDeleteUser.email})?
+            <p className="text-zinc-600 dark:text-zinc-500 dark:text-zinc-400 text-sm mb-6">
+              Bạn có chắc muốn xóa tài khoản <span className="text-zinc-900 dark:text-white font-semibold">{confirmDeleteUser.username}</span> ({confirmDeleteUser.email})?
               Hành động này không thể hoàn tác.
             </p>
             <div className="flex gap-3 justify-end">
               <button
                 onClick={() => setConfirmDeleteUser(null)}
-                className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-lg transition-colors text-sm font-medium"
+                className="px-4 py-2 bg-white/10 hover:bg-black/20 dark:hover:bg-white/20 text-zinc-900 dark:text-white rounded-lg transition-colors text-sm font-medium"
               >
                 Hủy
               </button>
               <button
                 onClick={() => handleDeleteUser(confirmDeleteUser)}
                 disabled={deletingId !== null}
-                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors text-sm font-medium disabled:opacity-50"
+                className="px-4 py-2 bg-red-500 hover:bg-red-600 text-zinc-900 dark:text-white rounded-lg transition-colors text-sm font-medium disabled:opacity-50"
               >
                 {deletingId ? "Đang xóa..." : "Xóa người dùng"}
               </button>

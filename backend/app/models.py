@@ -15,6 +15,8 @@ class User(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
     role = Column(String, default="user") # 'admin' or 'user'
+    display_name = Column(String, nullable=True)
+    theme = Column(String, default="dark")
     created_at = Column(DateTime, default=datetime.utcnow)
     preferred_llm_provider = Column(String, default="gemini")
     preferred_llm_model = Column(String, default="gemini-2.5-flash-lite")

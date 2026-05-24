@@ -116,6 +116,7 @@ async def stream_answer_characters(
     history_messages = get_chat_history(session_id=session_id, limit=5)
 
     retriever = get_retriever_pipeline()
+    sources_to_yield = []
 
     def search_func(query: str) -> str:
         print(f"\n[SEARCH_FUNC] Called with query='{query}'")
@@ -127,6 +128,15 @@ async def stream_answer_characters(
         print(f"[SEARCH_FUNC] Results count: {len(results)}")
         if not results:
             return "Không tìm thấy thông tin nào phù hợp trong tài liệu."
+        
+        for res in results:
+            meta = res.get("metadata", {})
+            sources_to_yield.append({
+                "filename": meta.get("filename", "Unknown"),
+                "page": meta.get("page_number", meta.get("page", "N/A")),
+                "score": round(res.get("score", 0), 2)
+            })
+            
         formatted = retriever.format_results(results)
         print(f"[SEARCH_FUNC] Formatted length: {len(formatted)} chars")
         return formatted
@@ -135,6 +145,10 @@ async def stream_answer_characters(
     full_answer = ""
 
     async for item in stream_agent_answer(agent, question, history_messages):
+        if sources_to_yield:
+            yield {"__sources": sources_to_yield.copy()}
+            sources_to_yield.clear()
+
         if isinstance(item, dict) and "__token_usage" in item:
             token_usage = item["__token_usage"]
             total_tokens = token_usage.get("total_tokens", 0)
@@ -210,7 +224,11 @@ async def stream_chat(payload: ChatStreamRequest, current_user: User = Depends(g
                 filter_doc_ids=filter_doc_ids,
                 db=db
             ):
-                yield sse_event("token", {"content": character})
+                if isinstance(character, dict):
+                    if "__sources" in character:
+                        yield sse_event("sources", {"sources": character["__sources"]})
+                else:
+                    yield sse_event("token", {"content": character})
             yield sse_event("done", {"session_id": session_id})
         except Exception as exc:
             yield sse_event("error", {"message": str(exc)})
@@ -377,6 +395,38 @@ async def update_llm_preferences(
         "message": "LLM preferences updated",
         "preferred_llm_provider": user.preferred_llm_provider,
         "preferred_llm_model": user.preferred_llm_model
+    }
+
+class UserProfileUpdateRequest(BaseModel):
+    display_name: str | None = None
+    theme: str | None = None
+
+@app.put("/api/v1/users/me/profile")
+async def update_user_profile(
+    payload: UserProfileUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    if payload.display_name is not None:
+        current_user.display_name = payload.display_name
+    if payload.theme is not None:
+        current_user.theme = payload.theme
+        
+    db.commit()
+
+    return {
+        "message": "Profile updated",
+        "user": {
+            "id": current_user.id,
+            "name": current_user.username,
+            "email": current_user.email,
+            "role": current_user.role,
+            "display_name": current_user.display_name,
+            "theme": current_user.theme
+        }
     }
 
 

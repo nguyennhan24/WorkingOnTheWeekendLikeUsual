@@ -36,7 +36,7 @@ export function DocumentList() {
   };
 
   if (isLoading) return (
-    <div className="flex items-center gap-2 text-zinc-500">
+    <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-500">
       <Clock className="h-4 w-4 animate-spin" /> Đang tải danh sách tài liệu...
     </div>
   );
@@ -44,17 +44,17 @@ export function DocumentList() {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-white/10 bg-zinc-900/30 p-4">
-        <h2 className="mb-4 text-lg font-semibold text-white flex items-center gap-2">
-          <FileText className="h-5 w-5 text-zinc-400" />
+      <div className="rounded-xl border border-black/10 dark:border-white/10 bg-zinc-100 dark:bg-zinc-900/30 p-4">
+        <h2 className="mb-4 text-lg font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
+          <FileText className="h-5 w-5 text-zinc-600 dark:text-zinc-500 dark:text-zinc-400" />
           Tài liệu đã vector hóa
         </h2>
         <ul className="divide-y divide-white/5">
           {documents?.map((doc: RAGDocument) => (
-            <li key={doc.id} className="flex items-center justify-between py-3 hover:bg-white/5 rounded-lg px-2 -mx-2 transition-colors">
+            <li key={doc.id} className="flex items-center justify-between py-3 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg px-2 -mx-2 transition-colors">
               <div>
-                <p className="font-medium text-white">{doc.name}</p>
-                <p className="text-sm text-zinc-500">Kích thước: {doc.size} - Trạng thái: {doc.status}</p>
+                <p className="font-medium text-zinc-900 dark:text-white">{doc.name}</p>
+                <p className="text-sm text-zinc-600 dark:text-zinc-500">Kích thước: {doc.size} - Trạng thái: {doc.status}</p>
               </div>
               
               <Button 
@@ -68,7 +68,7 @@ export function DocumentList() {
           ))}
         </ul>
         {documents?.length === 0 && (
-          <div className="text-center py-8 text-zinc-500">
+          <div className="text-center py-8 text-zinc-600 dark:text-zinc-500">
             Chưa có tài liệu nào. Hãy tải lên tài liệu đầu tiên!
           </div>
         )}

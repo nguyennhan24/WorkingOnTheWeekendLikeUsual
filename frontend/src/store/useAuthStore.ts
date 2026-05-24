@@ -7,6 +7,8 @@ export interface User {
   name: string;
   email: string;
   role: 'admin' | 'user'; // Phân quyền
+  display_name?: string;
+  theme?: string;
 }
 
 interface AuthState {
@@ -15,6 +17,7 @@ interface AuthState {
   isAuthenticated: boolean;
   login: (token: string, user: User) => void;
   logout: () => void;
+  updateUser: (user: User) => void;
 }
 
 // 2. Tạo Đám mây trạng thái
@@ -42,5 +45,10 @@ export const useAuthStore = create<AuthState>((set) => ({
     
     // 2. Xóa khỏi Đám mây
     set({ token: null, user: null, isAuthenticated: false });
+  },
+
+  updateUser: (user: User) => {
+    localStorage.setItem('user_info', JSON.stringify(user));
+    set({ user });
   },
 }));

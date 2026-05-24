@@ -14,7 +14,7 @@ export default function ConfigPanel({ config, onToggle }: ConfigPanelProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Tiêu đề của bảng */}
-      <h3 className="font-semibold mb-6 text-white text-lg border-b border-gray-800 pb-2">
+      <h3 className="font-semibold mb-6 text-zinc-900 dark:text-white text-lg border-b border-gray-800 pb-2">
         Cấu hình xử lý AI
       </h3>
       
@@ -25,7 +25,7 @@ export default function ConfigPanel({ config, onToggle }: ConfigPanelProps) {
           className="flex items-center justify-between cursor-pointer group" 
           onClick={() => onToggle('extractTable')}
         >
-          <span className="text-gray-300 text-sm group-hover:text-white transition-colors">
+          <span className="text-gray-300 text-sm group-hover:text-zinc-900 dark:text-white transition-colors">
             Trích xuất Bảng biểu
           </span>
           {/* Nút Toggle tự chế */}
@@ -39,7 +39,7 @@ export default function ConfigPanel({ config, onToggle }: ConfigPanelProps) {
           className="flex items-center justify-between cursor-pointer group" 
           onClick={() => onToggle('extractImages')}
         >
-          <span className="text-gray-300 text-sm group-hover:text-white transition-colors">
+          <span className="text-gray-300 text-sm group-hover:text-zinc-900 dark:text-white transition-colors">
             Nhận diện Hình ảnh
           </span>
           <div className={`w-11 h-6 rounded-full transition-colors relative ${config.extractImages ? 'bg-blue-600' : 'bg-gray-600'}`}>
@@ -52,7 +52,7 @@ export default function ConfigPanel({ config, onToggle }: ConfigPanelProps) {
           className="flex items-center justify-between cursor-pointer group" 
           onClick={() => onToggle('parseFormula')}
         >
-          <span className="text-gray-300 text-sm group-hover:text-white transition-colors">
+          <span className="text-gray-300 text-sm group-hover:text-zinc-900 dark:text-white transition-colors">
             Phân tích Công thức
           </span>
           <div className={`w-11 h-6 rounded-full transition-colors relative ${config.parseFormula ? 'bg-blue-600' : 'bg-gray-600'}`}>

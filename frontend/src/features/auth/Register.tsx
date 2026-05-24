@@ -41,15 +41,15 @@ export function Register() {
 
       <form 
         onSubmit={handleRegister} 
-        className="relative z-10 w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl"
+        className="relative z-10 w-full max-w-md rounded-2xl border border-black/10 dark:border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur-xl"
       >
         <div className="flex justify-center mb-6">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-black">
             <Zap className="h-7 w-7 fill-current" />
           </div>
         </div>
-        <h2 className="mb-2 text-center text-3xl font-bold text-white tracking-tight">Tạo Tài Khoản</h2>
-        <p className="mb-8 text-center text-sm text-gray-400">Tham gia sử dụng hệ thống RAG</p>
+        <h2 className="mb-2 text-center text-3xl font-bold text-zinc-900 dark:text-white tracking-tight">Tạo Tài Khoản</h2>
+        <p className="mb-8 text-center text-sm text-zinc-600 dark:text-zinc-500 dark:text-gray-400">Tham gia sử dụng hệ thống RAG</p>
         
         {error && <p className="mb-6 text-center text-sm font-medium text-red-400 bg-red-400/10 py-2 rounded-lg">{error}</p>}
         
@@ -59,7 +59,7 @@ export function Register() {
             <Input 
               value={username} 
               onChange={(e) => setUsername(e.target.value)} 
-              className="bg-black/50 border-white/10 text-white focus:border-blue-500/50 focus:ring-blue-500/20"
+              className="bg-black/50 border-black/10 dark:border-white/10 text-zinc-900 dark:text-white focus:border-blue-500/50 focus:ring-blue-500/20"
               placeholder="Nhập tên của bạn"
               required
             />
@@ -70,7 +70,7 @@ export function Register() {
               type="email"
               value={email} 
               onChange={(e) => setEmail(e.target.value)} 
-              className="bg-black/50 border-white/10 text-white focus:border-blue-500/50 focus:ring-blue-500/20"
+              className="bg-black/50 border-black/10 dark:border-white/10 text-zinc-900 dark:text-white focus:border-blue-500/50 focus:ring-blue-500/20"
               placeholder="name@example.com"
               required
             />
@@ -81,7 +81,7 @@ export function Register() {
               type="password" 
               value={password} 
               onChange={(e) => setPassword(e.target.value)} 
-              className="bg-black/50 border-white/10 text-white focus:border-blue-500/50 focus:ring-blue-500/20"
+              className="bg-black/50 border-black/10 dark:border-white/10 text-zinc-900 dark:text-white focus:border-blue-500/50 focus:ring-blue-500/20"
               placeholder="••••••••"
               required
             />
@@ -95,7 +95,7 @@ export function Register() {
             Đăng Ký
           </Button>
 
-          <p className="text-center text-sm text-gray-400 mt-6">
+          <p className="text-center text-sm text-zinc-600 dark:text-zinc-500 dark:text-gray-400 mt-6">
             Đã có tài khoản?{' '}
             <Link to="/login" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
               Đăng nhập ngay
