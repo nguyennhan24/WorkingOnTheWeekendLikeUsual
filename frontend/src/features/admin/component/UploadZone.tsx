@@ -40,7 +40,7 @@ export function UploadZone() {
   };
 
   return (
-    <div className="rounded-xl border-2 border-dashed border-white/10 bg-zinc-900/30 p-8 text-center transition-colors hover:border-white/20">
+    <div className="rounded-xl border-2 border-dashed border-black/10 dark:border-white/10 bg-zinc-100 dark:bg-zinc-900/30 p-8 text-center transition-colors hover:border-black/20 dark:border-white/20">
       
       {!isUploading ? (
         <div className="flex flex-col items-center gap-3">
@@ -48,8 +48,8 @@ export function UploadZone() {
             <UploadCloud className="h-6 w-6" />
           </div>
           <div>
-            <p className="text-sm font-medium text-white">Nhấn để tải lên Tài liệu (PDF)</p>
-            <p className="mt-1 text-xs text-zinc-500">Hỗ trợ PDF, DOCX tối đa 50MB</p>
+            <p className="text-sm font-medium text-zinc-900 dark:text-white">Nhấn để tải lên Tài liệu (PDF)</p>
+            <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-500">Hỗ trợ PDF, DOCX tối đa 50MB</p>
           </div>
           
           <Button onClick={() => fileInputRef.current?.click()} size="sm">
@@ -69,11 +69,11 @@ export function UploadZone() {
       ) : (
         <div className="mx-auto max-w-sm space-y-3">
           <div className="flex justify-between text-sm font-medium">
-            <span className="text-white">Đang đẩy file lên hệ thống ngầm...</span>
+            <span className="text-zinc-900 dark:text-white">Đang đẩy file lên hệ thống ngầm...</span>
             <span className="text-blue-400">Đang xử lý</span>
           </div>
           <ProgressBar value={75} variant="default" />
-          <p className="text-xs text-zinc-500">Vui lòng không đóng trình duyệt lúc này.</p>
+          <p className="text-xs text-zinc-600 dark:text-zinc-500">Vui lòng không đóng trình duyệt lúc này.</p>
         </div>
       )}
 

@@ -18,7 +18,7 @@ export default function FoundersPage() {
       {/* Header */}
       <div className="flex items-center gap-3 mb-16">
         <span className="text-4xl"></span>
-        <h1 className="text-5xl font-bold text-white">Our team</h1>
+        <h1 className="text-5xl font-bold text-zinc-900 dark:text-white">Our team</h1>
       </div>
 
       {/* Grid 4 người */}
@@ -42,7 +42,7 @@ export default function FoundersPage() {
 
             {/* Thông tin */}
             <h3 className="text-2xl font-bold text-[#white] mb-3">{person.name}</h3>
-            <p className="text-zinc-500 text-sm leading-relaxed px-4">
+            <p className="text-zinc-600 dark:text-zinc-500 text-sm leading-relaxed px-4">
               {person.desc}
             </p>
           </div>

@@ -15,17 +15,26 @@ export const chatService = {
     if (import.meta.env.VITE_USE_MOCK === 'true') {
       return fetchMockChatHistory(sessionId);
     }
-    const data = await apiClient.get(`/chat/${sessionId}`) as Array<{
-      role: 'user' | 'assistant';
-      content: string;
-    }>;
-    return data.map((item, index) => ({
-      id: `${sessionId}-${index}`,
-      role: item.role,
-      content: item.content,
-      createdAt: new Date().toISOString(),
-      isMarkdown: true,
-    }));
+    try {
+      const data = await apiClient.get(`/chat/${sessionId}`) as Array<{
+        role: 'user' | 'assistant';
+        content: string;
+      }>;
+      if (!data || !Array.isArray(data)) return [];
+      return data.map((item, index) => ({
+        id: `${sessionId}-${index}`,
+        role: item.role,
+        content: item.content,
+        createdAt: new Date().toISOString(),
+        isMarkdown: true,
+      }));
+    } catch (error: any) {
+      // New chat sessions don't have a thread yet - return empty array instead of crashing
+      if (error?.response?.status === 404) {
+        return [];
+      }
+      throw error;
+    }
   },
 
   sendMessage: async (sessionId: string, content: string): Promise<ChatMessage> => {
@@ -35,11 +44,20 @@ export const chatService = {
     return apiClient.post(`/chat/${sessionId}/message`, { content });
   },
 
+  deleteChatSession: async (sessionId: string): Promise<void> => {
+    if (import.meta.env.VITE_USE_MOCK === 'true') {
+      console.log("Mock delete session:", sessionId);
+      return Promise.resolve();
+    }
+    return apiClient.delete(`/chat/threads/${sessionId}`);
+  },
+
   // NEW: Streaming endpoint support using fetch with ReadableStream
   streamChatMessage: async (
     sessionId: string,
     question: string,
     onToken: (token: string) => void,
+    onSources: (sources: any[]) => void,
     onComplete: (fullMessage: string) => void,
     onError: (error: string) => void
   ): Promise<void> => {
@@ -127,6 +145,10 @@ export const chatService = {
                 if (token) {
                   fullMessage += token;
                   onToken(token);
+                }
+              } else if (eventType === 'sources') {
+                if (data.sources && Array.isArray(data.sources)) {
+                  onSources(data.sources);
                 }
               } else if (eventType === 'session') {
                 console.log('[CHAT_SERVICE] Session established:', data.session_id);

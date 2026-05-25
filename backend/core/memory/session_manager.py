@@ -46,6 +46,12 @@ def save_chat_message(session_id: str, user_message: str, ai_message: str) -> No
     print(f"[CHAT MEMORY] Saved chat history for session: {session_id}")
 
 
+def clear_chat_history(session_id: str) -> None:
+    memory = get_session_memory(session_id)
+    memory.chat_memory.clear()
+    print(f"[CHAT MEMORY] Cleared chat history for session: {session_id}")
+
+
 if __name__ == "__main__":
     test_session = "ouch_team_test_01"
 

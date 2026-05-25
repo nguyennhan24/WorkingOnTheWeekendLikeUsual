@@ -24,7 +24,7 @@ from core.services.document_processor import process_document
 from core.storage.qdrant_client import QdrantManager
 from core.deps import get_current_user
 from app.db import Base, engine, get_db
-from app.models import User, DocumentRecord, ChatThread
+from app.models import User, DocumentRecord, ChatThread, ModelTokenUsage
 from app.routers import auth, users
 
 app = FastAPI()
@@ -76,7 +76,7 @@ class ChatMessageRequest(BaseModel):
 
 class UserLLMPreferencesRequest(BaseModel):
     preferred_llm_provider: str = "gemini"
-    preferred_llm_model: str = "gemini-2.5-flash-lite"
+    preferred_llm_model: str = "gemini-2.5-flash"
 
 
 def serialize_chat_message(message) -> dict:
@@ -108,28 +108,65 @@ async def stream_answer_characters(
     session_id: str,
     top_k: int,
     provider: str = "gemini",
-    model: str = "gemini-2.5-flash-lite",
+    model: str = "gemini-flash-latest",
     x_user_id: str | None = None,
-    filter_doc_ids: list[str] | None = None
+    filter_doc_ids: list[str] | None = None,
+    db: Session = None,
 ) -> AsyncIterator[str]:
     history_messages = get_chat_history(session_id=session_id, limit=5)
 
     retriever = get_retriever_pipeline()
+    sources_to_yield = []
 
     def search_func(query: str) -> str:
+        print(f"\n[SEARCH_FUNC] Called with query='{query}'")
+        print(f"[SEARCH_FUNC] x_user_id={x_user_id}, filter_doc_ids={filter_doc_ids}")
         if x_user_id and filter_doc_ids is not None and len(filter_doc_ids) == 0:
-            return "Bạn chưa tải lên tài liệu nào. Vui lòng tải tài liệu lên trước khi tìm kiếm."
+            print("[SEARCH_FUNC] BLOCKED: empty filter_doc_ids")
+            return "Hệ thống hiện chưa có tài liệu nào. Vui lòng liên hệ Admin để tải tài liệu lên trước khi tìm kiếm."
         results = retriever.search(query, top_k=top_k, filter_doc_ids=filter_doc_ids)
+        print(f"[SEARCH_FUNC] Results count: {len(results)}")
         if not results:
             return "Không tìm thấy thông tin nào phù hợp trong tài liệu."
-        return retriever.format_results(results)
+        
+        for res in results:
+            meta = res.get("metadata", {})
+            sources_to_yield.append({
+                "filename": meta.get("filename", "Unknown"),
+                "page": meta.get("page_number", meta.get("page", "N/A")),
+                "score": round(res.get("score", 0), 2)
+            })
+            
+        formatted = retriever.format_results(results)
+        print(f"[SEARCH_FUNC] Formatted length: {len(formatted)} chars")
+        return formatted
 
     agent = create_rag_agent(search_func, provider=provider, model=model)
     full_answer = ""
 
-    async for token in stream_agent_answer(agent, question, history_messages):
-        full_answer += token
-        yield token
+    async for item in stream_agent_answer(agent, question, history_messages):
+        if sources_to_yield:
+            yield {"__sources": sources_to_yield.copy()}
+            sources_to_yield.clear()
+
+        if isinstance(item, dict) and "__token_usage" in item:
+            token_usage = item["__token_usage"]
+            total_tokens = token_usage.get("total_tokens", 0)
+            if total_tokens > 0 and db and x_user_id:
+                user = db.query(User).filter(User.id == x_user_id).first()
+                if user:
+                    user.tokens_used = (user.tokens_used or 0) + total_tokens
+                
+                model_usage = db.query(ModelTokenUsage).filter(ModelTokenUsage.model_name == model).first()
+                if not model_usage:
+                    model_usage = ModelTokenUsage(model_name=model, tokens_used=0)
+                    db.add(model_usage)
+                model_usage.tokens_used += total_tokens
+                db.commit()
+            continue
+        
+        full_answer += item
+        yield item
         await asyncio.sleep(0)
 
     save_chat_message(
@@ -154,16 +191,17 @@ async def stream_chat(payload: ChatStreamRequest, current_user: User = Depends(g
 
     filter_doc_ids = None
     provider = "gemini"
-    model = "gemini-2.5-flash-lite"
+    model = "gemini-flash-latest"
     x_user_id = None
 
     if current_user:
         x_user_id = current_user.id
-        user_docs = db.query(DocumentRecord).filter(DocumentRecord.owner_id == current_user.id).all()
-        filter_doc_ids = [doc.id for doc in user_docs]
+        # All users share the knowledge base. Only search documents that exist and are completed.
+        active_docs = db.query(DocumentRecord.id).filter(DocumentRecord.status == "completed").all()
+        filter_doc_ids = [doc.id for doc in active_docs]
 
         provider = current_user.preferred_llm_provider or "gemini"
-        model = current_user.preferred_llm_model or "gemini-2.5-flash-lite"
+        model = current_user.preferred_llm_model or "gemini-flash-latest"
             
         thread = db.query(ChatThread).filter(ChatThread.id == session_id).first()
         if not thread:
@@ -183,9 +221,14 @@ async def stream_chat(payload: ChatStreamRequest, current_user: User = Depends(g
                 provider=provider,
                 model=model,
                 x_user_id=x_user_id,
-                filter_doc_ids=filter_doc_ids
+                filter_doc_ids=filter_doc_ids,
+                db=db
             ):
-                yield sse_event("token", {"content": character})
+                if isinstance(character, dict):
+                    if "__sources" in character:
+                        yield sse_event("sources", {"sources": character["__sources"]})
+                else:
+                    yield sse_event("token", {"content": character})
             yield sse_event("done", {"session_id": session_id})
         except Exception as exc:
             yield sse_event("error", {"message": str(exc)})
@@ -199,7 +242,8 @@ async def stream_chat(payload: ChatStreamRequest, current_user: User = Depends(g
                 provider=provider,
                 model=model,
                 x_user_id=x_user_id,
-                filter_doc_ids=filter_doc_ids
+                filter_doc_ids=filter_doc_ids,
+                db=db
             ):
                 yield sse_event("token", {'content': character})
         except Exception as exc:
@@ -283,6 +327,53 @@ async def get_available_models_endpoint():
     return get_available_models()
 
 
+@app.get("/api/v1/admin/stats")
+async def get_admin_stats(current_user: User = Depends(get_current_user)):
+    if not current_user or current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới có quyền xem.")
+    
+    from core.storage.qdrant_client import get_qdrant
+    qdrant = get_qdrant()
+    stats = qdrant.get_stats()
+    return stats
+
+
+@app.get("/api/v1/admin/models/usage")
+async def get_models_usage(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    """Get token usage for all available models (Admin only)"""
+    if not current_user or current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Chỉ admin mới có quyền xem.")
+    
+    from app.models import ModelTokenUsage
+    usage_records = db.query(ModelTokenUsage).all()
+    usage_map = {record.model_name: record.tokens_used for record in usage_records}
+    
+    available = get_available_models()
+    result = []
+    
+    for provider, models in available.items():
+        for model in models:
+            result.append({
+                "id": model,
+                "name": model,
+                "provider": provider,
+                "tokensUsed": usage_map.get(model, 0),
+                "status": "Active"
+            })
+            
+    return result
+
+
+@app.get("/api/v1/users/preferences/llm")
+async def get_llm_preferences(current_user: User = Depends(get_current_user)):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    return {
+        "provider": current_user.preferred_llm_provider or "gemini",
+        "model": current_user.preferred_llm_model or "gemini-2.5-flash"
+    }
+
+
 @app.post("/api/v1/users/preferences/llm")
 async def update_llm_preferences(
     config: LLMConfig, 
@@ -304,6 +395,38 @@ async def update_llm_preferences(
         "message": "LLM preferences updated",
         "preferred_llm_provider": user.preferred_llm_provider,
         "preferred_llm_model": user.preferred_llm_model
+    }
+
+class UserProfileUpdateRequest(BaseModel):
+    display_name: str | None = None
+    theme: str | None = None
+
+@app.put("/api/v1/users/me/profile")
+async def update_user_profile(
+    payload: UserProfileUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    if payload.display_name is not None:
+        current_user.display_name = payload.display_name
+    if payload.theme is not None:
+        current_user.theme = payload.theme
+        
+    db.commit()
+
+    return {
+        "message": "Profile updated",
+        "user": {
+            "id": current_user.id,
+            "name": current_user.username,
+            "email": current_user.email,
+            "role": current_user.role,
+            "display_name": current_user.display_name,
+            "theme": current_user.theme
+        }
     }
 
 
@@ -396,9 +519,30 @@ async def read_chat_session(session_id: str, current_user: User = Depends(get_cu
     from app.models import ChatThread
     thread = db.query(ChatThread).filter(ChatThread.id == session_id, ChatThread.user_id == current_user.id).first()
     if not thread:
-        raise HTTPException(status_code=404, detail="Session not found")
+        return []
     messages = get_chat_history(session_id=session_id, limit=50)
     return [serialize_chat_message(message) for message in messages]
+
+
+@app.delete("/api/v1/chat/threads/{session_id}")
+async def delete_chat_thread(session_id: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    from app.models import ChatThread
+    from core.memory.session_manager import clear_chat_history
+    
+    thread = db.query(ChatThread).filter(ChatThread.id == session_id, ChatThread.user_id == current_user.id).first()
+    if not thread:
+        # Thay vì trả về 404 gây lỗi đỏ console trên browser, ta trả về 200 luôn
+        # vì mục tiêu cuối cùng là chat đã không còn tồn tại
+        return {"message": "Chat thread already deleted or not found"}
+        
+    # Xóa memory của Langchain Postgres message history
+    clear_chat_history(session_id)
+    
+    db.delete(thread)
+    db.commit()
+    return {"message": "Chat thread deleted"}
 
 
 @app.post("/api/v1/chat/{session_id}/message")
@@ -409,16 +553,17 @@ async def send_chat_message(session_id: str, payload: ChatMessageRequest, curren
 
     filter_doc_ids = None
     provider = "gemini"
-    model = "gemini-2.5-flash-lite"
+    model = "gemini-flash-latest"
     x_user_id = None
 
     if current_user:
         x_user_id = current_user.id
-        user_docs = db.query(DocumentRecord).filter(DocumentRecord.owner_id == current_user.id).all()
-        filter_doc_ids = [doc.id for doc in user_docs]
+        # All users share the knowledge base. Only search documents that exist and are completed.
+        active_docs = db.query(DocumentRecord.id).filter(DocumentRecord.status == "completed").all()
+        filter_doc_ids = [doc.id for doc in active_docs]
 
         provider = current_user.preferred_llm_provider or "gemini"
-        model = current_user.preferred_llm_model or "gemini-2.5-flash-lite"
+        model = current_user.preferred_llm_model or "gemini-flash-latest"
             
         thread = db.query(ChatThread).filter(ChatThread.id == session_id).first()
         if not thread:
@@ -433,7 +578,7 @@ async def send_chat_message(session_id: str, payload: ChatMessageRequest, curren
     retriever = get_retriever_pipeline()
     def search_func(query: str) -> str:
         if x_user_id and filter_doc_ids is not None and len(filter_doc_ids) == 0:
-            return "Bạn chưa tải lên tài liệu nào. Vui lòng tải tài liệu lên trước khi tìm kiếm."
+            return "Hệ thống hiện chưa có tài liệu nào. Vui lòng liên hệ Admin để tải tài liệu lên trước khi tìm kiếm."
         results = retriever.search(query, top_k=5, filter_doc_ids=filter_doc_ids)
         if not results:
             return "Không tìm thấy thông tin nào phù hợp trong tài liệu."
@@ -442,8 +587,23 @@ async def send_chat_message(session_id: str, payload: ChatMessageRequest, curren
     try:
         agent = create_rag_agent(search_func, provider=provider, model=model)
         answer = ""
-        async for token in stream_agent_answer(agent, question, history_messages):
-            answer += token
+        async for item in stream_agent_answer(agent, question, history_messages):
+            if isinstance(item, dict) and "__token_usage" in item:
+                token_usage = item["__token_usage"]
+                total_tokens = token_usage.get("total_tokens", 0)
+                if total_tokens > 0 and current_user:
+                    user_record = db.query(User).filter(User.id == current_user.id).first()
+                    if user_record:
+                        user_record.tokens_used = (user_record.tokens_used or 0) + total_tokens
+                    
+                    model_usage = db.query(ModelTokenUsage).filter(ModelTokenUsage.model_name == model).first()
+                    if not model_usage:
+                        model_usage = ModelTokenUsage(model_name=model, tokens_used=0)
+                        db.add(model_usage)
+                    model_usage.tokens_used += total_tokens
+                    db.commit()
+                continue
+            answer += item
 
         save_chat_message(session_id=session_id, user_message=question, ai_message=answer)
         return {

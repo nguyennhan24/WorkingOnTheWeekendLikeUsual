@@ -23,7 +23,7 @@ export default function PipelineTracker({ fileName, progress }: PipelineTrackerP
       <div className="flex justify-between items-center mb-6">
         <div>
           <h3 className="font-semibold text-blue-400 text-lg">Đang xử lý tài liệu bằng AI</h3>
-          <p className="text-gray-400 text-sm mt-1">Đang đọc: <span className="text-white">{fileName}</span></p>
+          <p className="text-zinc-600 dark:text-zinc-500 dark:text-gray-400 text-sm mt-1">Đang đọc: <span className="text-zinc-900 dark:text-white">{fileName}</span></p>
         </div>
         <span className="text-2xl font-bold text-blue-400">{progress}%</span>
       </div>

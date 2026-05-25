@@ -25,7 +25,7 @@ export default function UploadZone({ onFilesAdded }: UploadZoneProps) {
 
   return (
     <div className="flex flex-col h-full">
-      <h3 className="font-semibold mb-6 text-white text-lg border-b border-gray-800 pb-2">
+      <h3 className="font-semibold mb-6 text-zinc-900 dark:text-white text-lg border-b border-gray-800 pb-2">
         Tải lên Tài liệu
       </h3>
       
@@ -40,10 +40,10 @@ export default function UploadZone({ onFilesAdded }: UploadZoneProps) {
         <input {...getInputProps()} />
         
         <div className="p-4 bg-gray-800/50 rounded-full mb-4">
-          <UploadCloud className={`w-10 h-10 ${isDragActive ? 'text-blue-400' : 'text-gray-400'}`} />
+          <UploadCloud className={`w-10 h-10 ${isDragActive ? 'text-blue-400' : 'text-zinc-600 dark:text-zinc-500 dark:text-gray-400'}`} />
         </div>
         
-        <h4 className="text-white font-medium text-lg mb-2">
+        <h4 className="text-zinc-900 dark:text-white font-medium text-lg mb-2">
           {isDragActive ? 'Thả file vào đây...' : 'Kéo thả file PDF vào đây'}
         </h4>
         <p className="text-gray-500 text-sm text-center max-w-sm mb-6">

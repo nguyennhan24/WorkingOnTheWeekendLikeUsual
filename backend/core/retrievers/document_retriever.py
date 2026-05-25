@@ -38,7 +38,8 @@ class RetrieverPipeline:
             print(f"  preview: {text[:100]}...\n")
 
             # Build source indicator with structure hints
-            source_indicator = f"### Source {index} (Page {page})"
+            filename = metadata.get("filename", "Tài liệu")
+            source_indicator = f"### Source {index}: {filename} (Page {page})"
             if has_heading or has_list:
                 source_indicator += " [Structured Content]"
             

@@ -79,6 +79,7 @@ def process_document(
 
         for chunk in chunks_data:
             chunk["metadata"]["doc_id"] = document_id
+            chunk["metadata"]["filename"] = filename
 
         texts = [chunk["text"] for chunk in chunks_data]
         metadatas = [chunk["metadata"] for chunk in chunks_data]
